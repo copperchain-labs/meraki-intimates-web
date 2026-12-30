@@ -1105,3 +1105,39 @@ body {
 .social-pill.dark:hover {
   background: #ffe0ec;
 }
+
+/* Selector de entrega (Retiro en local / Envío a domicilio) */
+.delivery-methods {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.delivery-option {
+  display: flex;
+  align-items: center;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 11px 13px;
+  cursor: pointer;
+  background: #ffffff;
+  transition: border-color 0.16s, background 0.16s;
+}
+
+.delivery-option input[type="radio"] {
+  display: none;
+}
+
+.delivery-option.selected {
+  border-color: var(--meraki-olive);
+  background: var(--meraki-sage-soft);
+}
+
+.pay-badge.delivery-ico {
+  background: #ffe3ed;
+  color: #b84a6f;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}

@@ -1,5 +1,6 @@
 (() => {
   const CART_KEY = 'meraki_intimates_cart_v1';
+  const PICKUP_ADDRESS = 'Calle 6 entre 1 y 3, Barrio Lamadrid';
   const CLOUD_URL = (window.MERAKI_CONFIG?.GOOGLE_CLOUD_URL || '').trim();
   const PAGE_SECTION = document.body.dataset.pageSection || 'adultos'; // 'adultos' | 'ninos'
 
@@ -41,6 +42,7 @@
     modalSize: '',
     modalColor: '',
     modalQty: 1,
+    deliveryMethod: 'pickup',
     paymentMethod: 'mercadopago',
   };
 
@@ -122,6 +124,7 @@
     custEmail: document.getElementById('custEmail'),
     custPhone: document.getElementById('custPhone'),
     custAddress: document.getElementById('custAddress'),
+    deliveryAddressField: document.getElementById('deliveryAddressField'),
     cardNumber: document.getElementById('cardNumber'),
     cardExp: document.getElementById('cardExp'),
     vcNumberPreview: document.getElementById('vcNumberPreview'),
@@ -568,6 +571,16 @@
       return;
     }
 
+    const rawAddress = (el.custAddress?.value || '').trim();
+    if (state.deliveryMethod === 'shipping' && !rawAddress) {
+      el.checkoutError.textContent = 'Ingresá tu dirección para coordinar el envío.';
+      el.checkoutError.classList.remove('hidden');
+      return;
+    }
+    const deliveryLabel = state.deliveryMethod === 'pickup'
+      ? `Retiro en local — ${PICKUP_ADDRESS}`
+      : `Envío a domicilio — ${rawAddress}`;
+
     el.confirmOrderBtn.disabled = true;
     el.confirmOrderBtn.textContent = 'Procesando pago...';
 
@@ -575,7 +588,7 @@
       customer_name: customerName,
       customer_email: el.custEmail.value.trim(),
       customer_phone: el.custPhone.value.trim(),
-      shipping_address: el.custAddress.value.trim(),
+      shipping_address: deliveryLabel,
       payment_method: state.paymentMethod,
       items: state.cart.map(it => ({
         product_id: it.product_id, size: it.size, color: it.color, quantity: it.quantity,
@@ -624,26 +637,38 @@
       state.cart = []; saveCart(); renderCart();
       if (state.mode !== 'static') await loadCatalog();
 
-      const waDigits = String(state.store?.whatsapp_number || '5493644350481').replace(/\D/g, '');
-      const itemsText = purchasedItems.map(it => `• ${it.quantity}× ${it.name} (Talle ${it.size}, ${it.color}) — ${formatARS(it.final_price * it.quantity)}`).join('\n');
-      const waMsg = `Hola Meraki Intimates! Acabo de confirmar mi pedido *${order.order_code}*:\n${itemsText}\n\nTotal: *${formatARS(order.subtotal_after_discount)}*\nPago: ${order.payment_method === 'card' ? 'Tarjeta' : 'Mercado Pago'}\nCliente: ${order.customer_name}`;
-      const waOrderUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(waMsg)}`;
+      const receiptPayload = {
+        orderCode: order.order_code,
+        customerName: order.customer_name,
+        customerPhone: payload.customer_phone,
+        customerEmail: payload.customer_email,
+        deliveryLabel,
+        paymentLabel: order.payment_method === 'card' ? 'Tarjeta de Crédito / Débito' : 'Mercado Pago',
+        discountTotal: Number(order.discount_total || 0),
+        finalTotal: Number(order.subtotal_after_discount || 0),
+        dateLabel: new Date().toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }),
+        items: purchasedItems,
+      };
 
       el.checkoutFormView.classList.add('hidden');
       el.checkoutSuccessView.classList.remove('hidden');
       el.successMsg.textContent = data.payment?.message || 'Tu pedido fue confirmado.';
       el.receiptCard.innerHTML = `
-        <div class="receipt-row"><span>N° de Pedido</span><strong>${escapeHtml(order.order_code)}</strong></div>
-        <div class="receipt-row"><span>Cliente</span><span>${escapeHtml(order.customer_name)}</span></div>
-        <div class="receipt-row"><span>Medio de pago</span><span>${order.payment_method === 'card' ? 'Tarjeta de Crédito/Débito' : 'Mercado Pago'}</span></div>
-        ${order.discount_total > 0 ? `<div class="receipt-row"><span>Ahorro aplicado</span><span>−${formatARS(order.discount_total)}</span></div>` : ''}
-        <div class="receipt-row"><span>Total abonado</span><span>${formatARS(order.subtotal_after_discount)}</span></div>
+        <div class="receipt-row"><span>N° de Pedido</span><strong>${escapeHtml(receiptPayload.orderCode)}</strong></div>
+        <div class="receipt-row"><span>Cliente</span><span>${escapeHtml(receiptPayload.customerName)}</span></div>
+        <div class="receipt-row"><span>Entrega</span><span>${escapeHtml(receiptPayload.deliveryLabel)}</span></div>
+        <div class="receipt-row"><span>Medio de pago</span><span>${escapeHtml(receiptPayload.paymentLabel)}</span></div>
+        ${receiptPayload.discountTotal > 0 ? `<div class="receipt-row"><span>Ahorro aplicado</span><span>−${formatARS(receiptPayload.discountTotal)}</span></div>` : ''}
+        <div class="receipt-row"><span>Total abonado</span><strong>${formatARS(receiptPayload.finalTotal)}</strong></div>
         <div style="margin-top:14px;">
-          <a href="${escapeAttr(waOrderUrl)}" target="_blank" rel="noopener" class="btn btn-primary btn-full" style="text-decoration:none;display:inline-flex;justify-content:center;">
-            Enviar comprobante por WhatsApp
-          </a>
+          <button type="button" id="downloadReceiptPdfBtn" class="btn btn-primary btn-full">
+            Descargar comprobante (PDF)
+          </button>
         </div>
       `;
+      document.getElementById('downloadReceiptPdfBtn')?.addEventListener('click', () => {
+        downloadOrderReceiptPdf(receiptPayload);
+      });
     } catch (err) {
       el.checkoutError.textContent = err.message;
       el.checkoutError.classList.remove('hidden');
@@ -657,6 +682,143 @@
     return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
   function escapeAttr(s) { return escapeHtml(s).replace(/'/g, '&#39;'); }
+
+  // Generador nativo de comprobante PDF 1.4 (sin librerías externas, descarga directa en PC y celular)
+  function pdfEscapeWinAnsi(str) {
+    const s = String(str ?? '').replace(/—/g, '-').replace(/−/g, '-').replace(/×/g, 'x');
+    let out = '';
+    for (let i = 0; i < s.length; i++) {
+      const code = s.charCodeAt(i);
+      if (code === 0x5c) out += '\\\\';
+      else if (code === 0x28) out += '\\(';
+      else if (code === 0x29) out += '\\)';
+      else if (code >= 0x20 && code <= 0x7e) out += s[i];
+      else if (code >= 0xa0 && code <= 0xff) out += '\\' + code.toString(8).padStart(3, '0');
+      else out += ' ';
+    }
+    return out;
+  }
+
+  function wrapPdfText(text, maxChars) {
+    const words = String(text || '').split(/\s+/).filter(Boolean);
+    const lines = [];
+    let current = '';
+    for (const w of words) {
+      if ((current + ' ' + w).trim().length > maxChars && current) {
+        lines.push(current);
+        current = w;
+      } else {
+        current = (current + ' ' + w).trim();
+      }
+    }
+    if (current) lines.push(current);
+    return lines.length ? lines : [''];
+  }
+
+  function downloadOrderReceiptPdf(r) {
+    const ops = [];
+    // Encabezado rosa pastel Meraki (#FFE2EC)
+    ops.push('1 0.886 0.925 rg 0 742 595 100 re f');
+    ops.push('0.957 0.592 0.698 RG 1.5 w 42 742 m 553 742 l S');
+    ops.push('0.33 0.18 0.25 rg');
+    ops.push(`BT /F2 22 Tf 46 798 Td (${pdfEscapeWinAnsi('MERAKI INTIMATES')}) Tj ET`);
+    ops.push(`BT /F1 10.5 Tf 46 776 Td (${pdfEscapeWinAnsi('COMPROBANTE DE COMPRA')}) Tj ET`);
+    ops.push(`BT /F2 12 Tf 410 798 Td (${pdfEscapeWinAnsi('Pedido ' + r.orderCode)}) Tj ET`);
+    ops.push(`BT /F1 9.5 Tf 410 778 Td (${pdfEscapeWinAnsi('Fecha: ' + r.dateLabel)}) Tj ET`);
+
+    let y = 708;
+    const drawPair = (label, val) => {
+      ops.push('0.52 0.38 0.44 rg');
+      ops.push(`BT /F2 10 Tf 46 ${y} Td (${pdfEscapeWinAnsi(label)}) Tj ET`);
+      ops.push('0.22 0.13 0.18 rg');
+      const wrapped = wrapPdfText(val, 58);
+      for (const ln of wrapped) {
+        ops.push(`BT /F1 10.5 Tf 168 ${y} Td (${pdfEscapeWinAnsi(ln)}) Tj ET`);
+        y -= 16;
+      }
+      y -= 4;
+    };
+
+    drawPair('Cliente:', r.customerName);
+    if (r.customerPhone) drawPair('Teléfono:', r.customerPhone);
+    if (r.customerEmail) drawPair('Email:', r.customerEmail);
+    drawPair('Entrega:', r.deliveryLabel);
+    drawPair('Medio de pago:', r.paymentLabel);
+
+    y -= 8;
+    ops.push('0.99 0.94 0.96 rg 42 ' + (y - 8) + ' 511 24 re f');
+    ops.push('0.45 0.25 0.33 rg');
+    ops.push(`BT /F2 10 Tf 50 ${y} Td (${pdfEscapeWinAnsi('DETALLE DE PRENDAS')}) Tj ET`);
+    ops.push(`BT /F2 10 Tf 470 ${y} Td (${pdfEscapeWinAnsi('SUBTOTAL')}) Tj ET`);
+    y -= 28;
+
+    for (const it of (r.items || [])) {
+      const desc = `${it.quantity}x ${it.name} (Talle ${it.size}, ${it.color})`;
+      const lineAmt = formatARS(it.final_price * it.quantity);
+      const wrapped = wrapPdfText(desc, 56);
+      ops.push('0.22 0.13 0.18 rg');
+      wrapped.forEach((ln, idx) => {
+        ops.push(`BT /F1 10.5 Tf 50 ${y} Td (${pdfEscapeWinAnsi(ln)}) Tj ET`);
+        if (idx === 0) ops.push(`BT /F2 10.5 Tf 466 ${y} Td (${pdfEscapeWinAnsi(lineAmt)}) Tj ET`);
+        y -= 16;
+      });
+      ops.push(`0.96 0.85 0.89 RG 0.6 w 46 ${y + 6} m 549 ${y + 6} l S`);
+      y -= 8;
+    }
+
+    y -= 8;
+    if (r.discountTotal > 0) {
+      ops.push('0.55 0.35 0.43 rg');
+      ops.push(`BT /F1 10.5 Tf 330 ${y} Td (${pdfEscapeWinAnsi('Ahorro aplicado:')}) Tj ET`);
+      ops.push(`BT /F2 10.5 Tf 466 ${y} Td (${pdfEscapeWinAnsi('-' + formatARS(r.discountTotal))}) Tj ET`);
+      y -= 20;
+    }
+
+    ops.push('1 0.91 0.94 rg 42 ' + (y - 12) + ' 511 34 re f');
+    ops.push('0.35 0.17 0.25 rg');
+    ops.push(`BT /F2 13 Tf 54 ${y} Td (${pdfEscapeWinAnsi('TOTAL ABONADO')}) Tj ET`);
+    ops.push(`BT /F2 14 Tf 454 ${y} Td (${pdfEscapeWinAnsi(formatARS(r.finalTotal))}) Tj ET`);
+
+    // Pie con dirección del local y redes
+    ops.push('0.95 0.80 0.86 RG 0.8 w 42 74 m 553 74 l S');
+    ops.push('0.52 0.38 0.44 rg');
+    ops.push(`BT /F1 9.5 Tf 46 54 Td (${pdfEscapeWinAnsi('Local: ' + PICKUP_ADDRESS + '  |  IG: @merakiintimates_arg')}) Tj ET`);
+    ops.push(`BT /F1 9 Tf 46 38 Td (${pdfEscapeWinAnsi('Gracias por elegir Meraki Intimates.')}) Tj ET`);
+
+    const stream = ops.join('\n');
+    const objs = [
+      '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj',
+      '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj',
+      '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >> endobj',
+      '4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> endobj',
+      '5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >> endobj',
+      `6 0 obj << /Length ${stream.length} >> stream\n${stream}\nendstream endobj`,
+    ];
+
+    let pdf = '%PDF-1.4\n';
+    const offsets = [0];
+    for (const o of objs) {
+      offsets.push(pdf.length);
+      pdf += o + '\n';
+    }
+    const xrefPos = pdf.length;
+    pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+    for (let i = 1; i <= objs.length; i++) {
+      pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+    }
+    pdf += `trailer << /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+
+    const blob = new Blob([pdf], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Comprobante-Meraki-${r.orderCode}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast('Comprobante PDF descargado.');
+  }
   function formatCatLabel(name) {
     const raw = String(name || '');
     return PAGE_SECTION === 'ninos' ? raw.replace(/\s+Kids$/i, '') : raw;
@@ -853,6 +1015,20 @@
   el.goToCheckoutBtn?.addEventListener('click', openCheckout);
   el.closeCheckoutModal?.addEventListener('click', () => el.checkoutBackdrop.classList.add('hidden'));
   el.continueShoppingBtn?.addEventListener('click', () => el.checkoutBackdrop.classList.add('hidden'));
+
+  document.querySelectorAll('.delivery-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      document.querySelectorAll('.delivery-option').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      state.deliveryMethod = opt.dataset.delivery || 'pickup';
+      if (state.deliveryMethod === 'shipping') {
+        el.deliveryAddressField?.classList.remove('hidden');
+        el.custAddress?.focus();
+      } else {
+        el.deliveryAddressField?.classList.add('hidden');
+      }
+    });
+  });
 
   document.querySelectorAll('.pay-option').forEach(opt => {
     opt.addEventListener('click', () => {
