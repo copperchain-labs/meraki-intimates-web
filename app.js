@@ -2,6 +2,7 @@
   const CART_KEY = 'meraki_intimates_cart_v1';
   const PICKUP_ADDRESS = 'Calle 6 entre 1 y 3, Barrio Lamadrid';
   const CLOUD_URL = (window.MERAKI_CONFIG?.GOOGLE_CLOUD_URL || '').trim();
+  const CONFIG_API_BASE = (window.MERAKI_CONFIG?.API_BASE_URL || '').trim().replace(/\/+$/, '');
   const PAGE_SECTION = document.body.dataset.pageSection || 'adultos'; // 'adultos' | 'ninos'
 
   const FALLBACK_CATALOG = {
@@ -28,6 +29,7 @@
 
   const state = {
     mode: 'local',
+    apiBase: '',
     store: null,
     allCategories: [],
     allProducts: [],
@@ -213,6 +215,16 @@
     renderProducts();
   }
 
+  async function fetchWithTimeout(url, options = {}, timeoutMs = 2000) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      return await fetch(url, { ...options, signal: ctrl.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async function loadCatalog() {
     let data = null;
 
@@ -220,7 +232,17 @@
       try {
         const res = await fetch(`${CLOUD_URL}?action=catalog`, { cache: 'no-store' });
         const json = await res.json();
-        if (json.ok) { state.mode = 'cloud'; data = json; }
+        if (json.ok) { state.mode = 'cloud'; state.apiBase = ''; data = json; }
+      } catch {}
+    }
+
+    if (!data && CONFIG_API_BASE) {
+      try {
+        const res = await fetchWithTimeout(`${CONFIG_API_BASE}/api/store/catalog`, { cache: 'no-store' }, 4000);
+        if (res.ok) {
+          const json = await res.json();
+          if (json.ok) { state.mode = 'local'; state.apiBase = CONFIG_API_BASE; data = json; }
+        }
       } catch {}
     }
 
@@ -229,7 +251,17 @@
         const res = await fetch('/api/store/catalog', { cache: 'no-store' });
         if (res.ok) {
           const json = await res.json();
-          if (json.ok) { state.mode = 'local'; data = json; }
+          if (json.ok) { state.mode = 'local'; state.apiBase = ''; data = json; }
+        }
+      } catch {}
+    }
+
+    if (!data && window.location.hostname.endsWith('github.io')) {
+      try {
+        const res = await fetchWithTimeout('http://127.0.0.1:3850/api/store/catalog', { cache: 'no-store' }, 1400);
+        if (res.ok) {
+          const json = await res.json();
+          if (json.ok) { state.mode = 'local'; state.apiBase = 'http://127.0.0.1:3850'; data = json; }
         }
       } catch {}
     }
@@ -239,18 +271,22 @@
         const res = await fetch(`./catalog.json?t=${Date.now()}`, { cache: 'no-store' });
         if (res.ok) {
           const json = await res.json();
-          if (json.ok) { state.mode = 'static'; data = json; }
+          if (json.ok) { state.mode = 'static'; state.apiBase = ''; data = json; }
         }
       } catch {}
     }
 
-    if (!data) { state.mode = 'static'; data = FALLBACK_CATALOG; }
+    if (!data) { state.mode = 'static'; state.apiBase = ''; data = FALLBACK_CATALOG; }
 
     state.store = data.store || FALLBACK_CATALOG.store;
     state.allCategories = (data.categories || []).map(c => ({ ...c, section: c.section || 'adultos' }));
     const catSecMap = new Map(state.allCategories.map(c => [c.id, c.section]));
     const rawProds = (data.products && data.products.length) ? data.products : (state.mode === 'static' ? FALLBACK_CATALOG.products : []);
-    state.allProducts = rawProds.map(p => ({ ...p, section: p.section || catSecMap.get(p.category_id) || 'adultos' }));
+    state.allProducts = rawProds.map(p => {
+      let img = p.image_url || '';
+      if (state.apiBase && img.startsWith('/')) img = `${state.apiBase}${img}`;
+      return { ...p, image_url: img, section: p.section || catSecMap.get(p.category_id) || 'adultos' };
+    });
 
     // Filtrar categorías y productos para la página actual (Adultos en index.html, Niños en ninos.html)
     state.categories = state.allCategories.filter(c => c.section === PAGE_SECTION);
@@ -647,7 +683,7 @@
         });
         data = await res.json();
       } else if (state.mode === 'local') {
-        const res = await fetch('/api/store/orders', {
+        const res = await fetch(`${state.apiBase}/api/store/orders`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
@@ -904,37 +940,6 @@
     }
     const perm = await Notification.requestPermission();
     updateBellState();
-
-  // Canal instantáneo SSE: apenas subís o editás una prenda en la app, aparece al instante en la web
-  let sseSource = null;
-  function connectLiveStream() {
-    if (window.location.hostname.endsWith('github.io') || typeof EventSource === 'undefined') return;
-    if (sseSource) return;
-    try {
-      sseSource = new EventSource('/api/store/stream');
-      sseSource.onmessage = ev => {
-        try {
-          const data = JSON.parse(ev.data || '{}');
-          if (data.type === 'new_product' || data.type === 'discount_update') {
-            loadCatalog();
-            if (data.title && data.message) {
-              showToast(`${data.title}: ${data.message}`);
-              if (('Notification' in window) && Notification.permission === 'granted') {
-                try { new Notification(data.title, { body: data.message, icon: 'assets/meraki-icon.png' }); } catch {}
-              }
-            }
-          } else if (data.type === 'catalog_refresh') {
-            loadCatalog();
-          }
-        } catch {}
-      };
-      sseSource.onerror = () => {
-        try { sseSource.close(); } catch {}
-        sseSource = null;
-        setTimeout(connectLiveStream, 4000);
-      };
-    } catch {}
-  }
     if (perm === 'granted') {
       showToast('Avisos activados: te notificaremos novedades y descuentos.');
       try { new Notification('Meraki Intimates', { body: 'Avisos activados para nuevos ingresos y descuentos.', icon: 'assets/meraki-icon.png' }); } catch {}
@@ -946,7 +951,7 @@
   async function pollStoreEvents() {
     if (state.mode !== 'local') return;
     try {
-      const res = await fetch(`/api/store/events?since_id=${lastStoreEventId}`, { cache: 'no-store' });
+      const res = await fetch(`${state.apiBase}/api/store/events?since_id=${lastStoreEventId}`, { cache: 'no-store' });
       if (!res.ok) return;
       const json = await res.json();
       if (!json.ok) return;
@@ -974,13 +979,13 @@
 
   updateBellState();
 
-  // Canal instantáneo SSE: apenas subís o editás una prenda en la app, aparece al instante en la web
+  // Canal instantáneo SSE: apenas subís, editás o se vende una prenda, se actualiza al instante en la web
   let sseSource = null;
   function connectLiveStream() {
-    if (window.location.hostname.endsWith('github.io') || typeof EventSource === 'undefined') return;
+    if (state.mode !== 'local' || typeof EventSource === 'undefined') return;
     if (sseSource) return;
     try {
-      sseSource = new EventSource('/api/store/stream');
+      sseSource = new EventSource(`${state.apiBase}/api/store/stream`);
       sseSource.onmessage = ev => {
         try {
           const data = JSON.parse(ev.data || '{}');
@@ -1134,9 +1139,10 @@
   });
   el.checkoutForm?.addEventListener('submit', submitOrder);
 
-  loadCatalog();
-  connectLiveStream();
-  pollStoreEvents();
-  setInterval(() => { if (state.mode !== 'static') loadCatalog(); }, 15000);
-  setInterval(() => { if (!sseSource) pollStoreEvents(); }, 6000);
+  loadCatalog().then(() => {
+    connectLiveStream();
+    pollStoreEvents();
+  });
+  setInterval(() => { if (state.mode !== 'static') loadCatalog(); }, 10000);
+  setInterval(() => { if (!sseSource) pollStoreEvents(); }, 5000);
 })();
