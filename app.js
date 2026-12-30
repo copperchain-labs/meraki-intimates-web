@@ -16,7 +16,11 @@
       { id: 4, name: 'Camisones', section: 'adultos', discount_percent: 5 },
       { id: 5, name: 'Importados', section: 'adultos', discount_percent: 0 },
       { id: 6, name: 'Calcetines/medias', section: 'adultos', discount_percent: 15 },
-      { id: 7, name: 'Meraki Kids', section: 'ninos', discount_percent: 10 },
+      { id: 7, name: 'Ropa interior Kids', section: 'ninos', discount_percent: 10 },
+      { id: 8, name: 'Pijamas Kids', section: 'ninos', discount_percent: 5 },
+      { id: 9, name: 'Importados Kids', section: 'ninos', discount_percent: 0 },
+      { id: 10, name: 'Calcetines/medias Kids', section: 'ninos', discount_percent: 10 },
+      { id: 11, name: 'Conjuntos Kids', section: 'ninos', discount_percent: 0 },
     ],
     products: [],
   };
@@ -52,6 +56,7 @@
     sideAllBtn: document.getElementById('sideAllBtn'),
 
     toggleSearchBtn: document.getElementById('toggleSearchBtn'),
+    notifyBellBtn: document.getElementById('notifyBellBtn'),
     closeSearchBtn: document.getElementById('closeSearchBtn'),
     searchBarDrop: document.getElementById('searchBarDrop'),
     searchInput: document.getElementById('searchInput'),
@@ -266,7 +271,8 @@
     if (el.collectionsDynamicList) {
       el.collectionsDynamicList.innerHTML = state.categories.map(c => {
         const badge = c.discount_percent > 0 ? `<span class="mini-badge off">-${c.discount_percent}%</span>` : '';
-        return `<button type="button" class="dropdown-item" data-pick-cat="${c.id}"><span>${escapeHtml(c.name)}</span>${badge}</button>`;
+        const label = formatCatLabel(c.name);
+        return `<button type="button" class="dropdown-item" data-pick-cat="${c.id}"><span>${escapeHtml(label)}</span>${badge}</button>`;
       }).join('');
       el.collectionsDynamicList.querySelectorAll('[data-pick-cat]').forEach(btn => {
         btn.addEventListener('click', () => selectCategory(btn.dataset.pickCat, true));
@@ -278,7 +284,7 @@
       el.dynamicNavPills.innerHTML = state.categories.map(c => {
         const isActive = !state.onlyOffers && String(state.selectedCategory) === String(c.id);
         const badge = c.discount_percent > 0 ? `<span class="mini-badge off">-${c.discount_percent}%</span>` : '';
-        return `<button type="button" class="nav-pill ${isActive ? 'active' : ''}" data-pill-cat="${c.id}">${escapeHtml(c.name)} ${badge}</button>`;
+        return `<button type="button" class="nav-pill ${isActive ? 'active' : ''}" data-pill-cat="${c.id}">${escapeHtml(formatCatLabel(c.name))} ${badge}</button>`;
       }).join('');
       el.dynamicNavPills.querySelectorAll('[data-pill-cat]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -293,7 +299,7 @@
     if (el.sideCollectionsList) {
       el.sideCollectionsList.innerHTML = state.categories.map(c => {
         const badge = c.discount_percent > 0 ? `<span class="mini-badge off">-${c.discount_percent}%</span>` : '';
-        return `<button type="button" class="side-sub-item" data-side-cat="${c.id}"><span>${escapeHtml(c.name)}</span>${badge}</button>`;
+        return `<button type="button" class="side-sub-item" data-side-cat="${c.id}"><span>${escapeHtml(formatCatLabel(c.name))}</span>${badge}</button>`;
       }).join('');
       el.sideCollectionsList.querySelectorAll('[data-side-cat]').forEach(btn => {
         btn.addEventListener('click', () => selectCategory(btn.dataset.sideCat, true));
@@ -630,6 +636,71 @@
     return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
   function escapeAttr(s) { return escapeHtml(s).replace(/'/g, '&#39;'); }
+  function formatCatLabel(name) {
+    const raw = String(name || '');
+    return PAGE_SECTION === 'ninos' ? raw.replace(/\s+Kids$/i, '') : raw;
+  }
+
+  // Notificaciones en vivo de novedades y descuentos para visitantes de la web
+  let lastStoreEventId = Number(localStorage.getItem('meraki_last_store_event_id') || 0);
+  let eventsInitialized = false;
+
+  function updateBellState() {
+    if (!el.notifyBellBtn) return;
+    const enabled = ('Notification' in window) && Notification.permission === 'granted';
+    el.notifyBellBtn.style.color = enabled ? '#D6527E' : '';
+    el.notifyBellBtn.title = enabled ? 'Avisos activos (nuevos ingresos y promos)' : 'Activar avisos de novedades y promos';
+  }
+
+  el.notifyBellBtn?.addEventListener('click', async () => {
+    if (!('Notification' in window)) {
+      showToast('Avisos activos en pantalla para novedades y promos.');
+      return;
+    }
+    if (Notification.permission === 'granted') {
+      showToast('Ya tenés los avisos de Meraki activados.');
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    updateBellState();
+    if (perm === 'granted') {
+      showToast('Avisos activados: te notificaremos novedades y descuentos.');
+      try { new Notification('Meraki Intimates', { body: 'Avisos activados para nuevos ingresos y descuentos.', icon: 'assets/meraki-icon.png' }); } catch {}
+    } else {
+      showToast('Podés activar avisos desde los permisos del navegador.');
+    }
+  });
+
+  async function pollStoreEvents() {
+    if (state.mode !== 'local') return;
+    try {
+      const res = await fetch(`/api/store/events?since_id=${lastStoreEventId}`, { cache: 'no-store' });
+      if (!res.ok) return;
+      const json = await res.json();
+      if (!json.ok) return;
+      if (!eventsInitialized) {
+        eventsInitialized = true;
+        if (json.latest_id > lastStoreEventId) {
+          lastStoreEventId = json.latest_id;
+          localStorage.setItem('meraki_last_store_event_id', String(lastStoreEventId));
+        }
+        return;
+      }
+      if (Array.isArray(json.events) && json.events.length > 0) {
+        for (const ev of json.events) {
+          if (ev.id > lastStoreEventId) lastStoreEventId = ev.id;
+          showToast(`${ev.title}: ${ev.message}`);
+          if (('Notification' in window) && Notification.permission === 'granted') {
+            try { new Notification(ev.title, { body: ev.message, icon: 'assets/meraki-icon.png' }); } catch {}
+          }
+        }
+        localStorage.setItem('meraki_last_store_event_id', String(lastStoreEventId));
+        loadCatalog();
+      }
+    } catch {}
+  }
+
+  updateBellState();
 
   // Eventos de navegación, menú hamburguesa y dropdown Colecciones
   el.openMenuBtn?.addEventListener('click', () => el.menuBackdrop?.classList.remove('hidden'));
@@ -727,5 +798,7 @@
   el.checkoutForm?.addEventListener('submit', submitOrder);
 
   loadCatalog();
-  setInterval(() => { if (state.mode !== 'static') loadCatalog(); }, 30000);
+  pollStoreEvents();
+  setInterval(() => { if (state.mode !== 'static') loadCatalog(); }, 15000);
+  setInterval(() => { pollStoreEvents(); }, 6000);
 })();
