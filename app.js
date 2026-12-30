@@ -225,67 +225,23 @@
     }
   }
 
-  async function loadCatalog() {
-    let data = null;
-
-    if (CLOUD_URL) {
-      try {
-        const res = await fetch(`${CLOUD_URL}?action=catalog`, { cache: 'no-store' });
-        const json = await res.json();
-        if (json.ok) { state.mode = 'cloud'; state.apiBase = ''; data = json; }
-      } catch {}
-    }
-
-    if (!data && CONFIG_API_BASE) {
-      try {
-        const res = await fetchWithTimeout(`${CONFIG_API_BASE}/api/store/catalog`, { cache: 'no-store' }, 10000);
-        if (res.ok) {
-          const json = await res.json();
-          if (json.ok) { state.mode = 'local'; state.apiBase = CONFIG_API_BASE; data = json; }
-        }
-      } catch {}
-    }
-
-    if (!data && !window.location.hostname.endsWith('github.io')) {
-      try {
-        const res = await fetch('/api/store/catalog', { cache: 'no-store' });
-        if (res.ok) {
-          const json = await res.json();
-          if (json.ok) { state.mode = 'local'; state.apiBase = ''; data = json; }
-        }
-      } catch {}
-    }
-
-    if (!data && window.location.hostname.endsWith('github.io')) {
-      try {
-        const res = await fetchWithTimeout('http://127.0.0.1:3850/api/store/catalog', { cache: 'no-store' }, 1400);
-        if (res.ok) {
-          const json = await res.json();
-          if (json.ok) { state.mode = 'local'; state.apiBase = 'http://127.0.0.1:3850'; data = json; }
-        }
-      } catch {}
-    }
-
-    if (!data) {
-      try {
-        const res = await fetch(`./catalog.json?t=${Date.now()}`, { cache: 'no-store' });
-        if (res.ok) {
-          const json = await res.json();
-          if (json.ok) { state.mode = 'static'; state.apiBase = ''; data = json; }
-        }
-      } catch {}
-    }
-
-    if (!data) { state.mode = 'static'; state.apiBase = ''; data = FALLBACK_CATALOG; }
-
+  function applyCatalogData(data) {
     state.store = data.store || FALLBACK_CATALOG.store;
     state.allCategories = (data.categories || []).map(c => ({ ...c, section: c.section || 'adultos' }));
     const catSecMap = new Map(state.allCategories.map(c => [c.id, c.section]));
     const rawProds = (data.products && data.products.length) ? data.products : (state.mode === 'static' ? FALLBACK_CATALOG.products : []);
+    const onGhPages = window.location.hostname.endsWith('github.io');
     state.allProducts = rawProds.map(p => {
       let img = p.image_url || '';
-      if (state.apiBase && img.startsWith('/')) img = `${state.apiBase}${img}`;
-      return { ...p, image_url: img, section: p.section || catSecMap.get(p.category_id) || 'adultos' };
+      let fallbackImg = '';
+      if (onGhPages && img.startsWith('/uploads/')) {
+        // Usar primero el CDN instantáneo de GitHub Pages; si es recién subida, fallback al servidor
+        if (state.apiBase) fallbackImg = `${state.apiBase}${img}`;
+        img = img.replace(/^\/+/, '');
+      } else if (state.apiBase && img.startsWith('/')) {
+        img = `${state.apiBase}${img}`;
+      }
+      return { ...p, image_url: img, fallback_image_url: fallbackImg, section: p.section || catSecMap.get(p.category_id) || 'adultos' };
     });
 
     // Filtrar categorías y productos para la página actual (Adultos en index.html, Niños en ninos.html)
@@ -305,6 +261,75 @@
     renderProducts();
     renderCart();
     renderPaymentInfoBoxes();
+  }
+
+  async function loadCatalog({ instantFirst = false } = {}) {
+    const onGhPages = window.location.hostname.endsWith('github.io');
+    let paintedStatic = false;
+
+    // 1. Pintado instantáneo (~50ms) desde GitHub Pages CDN antes de esperar a cualquier API externa
+    if (instantFirst && onGhPages) {
+      try {
+        const res = await fetch(`./catalog.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const json = await res.json();
+          if (json.ok) {
+            state.mode = 'static';
+            state.apiBase = '';
+            applyCatalogData(json);
+            paintedStatic = true;
+          }
+        }
+      } catch {}
+    }
+
+    let data = null;
+
+    if (CLOUD_URL) {
+      try {
+        const res = await fetchWithTimeout(`${CLOUD_URL}?action=catalog`, { cache: 'no-store' }, 8000);
+        const json = await res.json();
+        if (json.ok) { state.mode = 'cloud'; state.apiBase = ''; data = json; }
+      } catch {}
+    }
+
+    if (!data && CONFIG_API_BASE) {
+      try {
+        const res = await fetchWithTimeout(`${CONFIG_API_BASE}/api/store/catalog`, { cache: 'no-store' }, 8000);
+        if (res.ok) {
+          const json = await res.json();
+          if (json.ok) { state.mode = 'local'; state.apiBase = CONFIG_API_BASE; data = json; }
+        }
+      } catch {}
+    }
+
+    if (!data && !onGhPages) {
+      try {
+        const res = await fetch('/api/store/catalog', { cache: 'no-store' });
+        if (res.ok) {
+          const json = await res.json();
+          if (json.ok) { state.mode = 'local'; state.apiBase = ''; data = json; }
+        }
+      } catch {}
+    }
+
+    if (!data && !paintedStatic) {
+      try {
+        const res = await fetch(`./catalog.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const json = await res.json();
+          if (json.ok) { state.mode = 'static'; state.apiBase = ''; data = json; }
+        }
+      } catch {}
+    }
+
+    if (data) {
+      applyCatalogData(data);
+    } else if (!paintedStatic) {
+      state.mode = 'static';
+      state.apiBase = '';
+      applyCatalogData(FALLBACK_CATALOG);
+    }
   }
 
   function renderPaymentInfoBoxes() {
@@ -445,11 +470,14 @@
     el.productGrid.innerHTML = list.map(p => {
       const hasDiscount = p.category_discount_percent > 0;
       const imgSrc = resolveImg(p.image_url);
+      const fbAttr = p.fallback_image_url
+        ? ` onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${escapeAttr(p.fallback_image_url)}';}"`
+        : '';
       const outOfStock = p.stock <= 0;
       return `
         <article class="product-card">
           <div class="product-media" data-open="${p.id}">
-            <img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(p.name)}" loading="lazy" />
+            <img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(p.name)}" loading="lazy"${fbAttr} />
             ${hasDiscount ? `<span class="promo-pill-badge">${p.category_discount_percent}% PROMO</span>` : ''}
           </div>
           <div class="product-body">
@@ -982,13 +1010,13 @@
 
   updateBellState();
 
-  // Canal instantáneo SSE: apenas subís, editás o se vende una prenda, se actualiza al instante en la web
+  // Canal instantáneo SSE (solo en red local para no saturar túneles externos)
   let sseSource = null;
   function connectLiveStream() {
-    if (state.mode !== 'local' || typeof EventSource === 'undefined') return;
+    if (state.mode !== 'local' || state.apiBase || typeof EventSource === 'undefined') return;
     if (sseSource) return;
     try {
-      sseSource = new EventSource(`${state.apiBase}/api/store/stream`);
+      sseSource = new EventSource('/api/store/stream');
       sseSource.onmessage = ev => {
         try {
           const data = JSON.parse(ev.data || '{}');
@@ -1142,10 +1170,13 @@
   });
   el.checkoutForm?.addEventListener('submit', submitOrder);
 
-  loadCatalog().then(() => {
+  loadCatalog({ instantFirst: true }).then(() => {
     connectLiveStream();
-    pollStoreEvents();
+    if (!state.apiBase) pollStoreEvents();
   });
-  setInterval(() => { if (state.mode !== 'static') loadCatalog(); }, 10000);
-  setInterval(() => { if (!sseSource) pollStoreEvents(); }, 5000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && state.mode !== 'static') loadCatalog();
+  });
+  setInterval(() => { if (state.mode === 'local' && !state.apiBase) loadCatalog(); }, 15000);
+  setInterval(() => { if (state.mode === 'local' && !state.apiBase && !sseSource) pollStoreEvents(); }, 6000);
 })();
