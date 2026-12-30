@@ -365,21 +365,18 @@
           <div class="product-media" data-open="${p.id}">
             <img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(p.name)}" loading="lazy" />
             ${hasDiscount ? `<span class="promo-pill-badge">${p.category_discount_percent}% PROMO</span>` : ''}
-            <span class="stock-tag">${outOfStock ? 'Sin stock' : `Stock: ${p.stock}`}</span>
           </div>
           <div class="product-body">
             <span class="product-cat-label">${escapeHtml(p.category_name)}</span>
             <h3 class="product-title" data-open="${p.id}">${escapeHtml(p.name)}</h3>
-            <p class="product-desc-short">${escapeHtml(p.description || 'Diseño Meraki Intimates.')}</p>
             <div class="product-price-row">
               <span class="price-current">${formatARS(p.final_price)}</span>
               ${hasDiscount ? `<span class="price-old">${formatARS(p.price)}</span>` : ''}
             </div>
             <div class="card-actions">
-              <button class="btn btn-primary btn-card-add" type="button" data-quick-add="${p.id}" ${outOfStock ? 'disabled' : ''}>
-                ${outOfStock ? 'Agotado' : '+ Al carrito'}
+              <button class="btn btn-primary btn-full btn-card-add" type="button" data-quick-add="${p.id}" ${outOfStock ? 'disabled' : ''}>
+                ${outOfStock ? 'Agotado' : 'Agregar'}
               </button>
-              <button class="btn-card-view" type="button" data-open="${p.id}">Ver</button>
             </div>
           </div>
         </article>
