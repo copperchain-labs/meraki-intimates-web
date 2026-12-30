@@ -662,12 +662,14 @@
     el.confirmOrderBtn.disabled = true;
     el.confirmOrderBtn.textContent = 'Procesando pago...';
 
+    const returnBaseUrl = `${window.location.origin}${window.location.pathname.replace(/\/[^/]*$/, '')}`;
     const payload = {
       customer_name: customerName,
       customer_email: el.custEmail.value.trim(),
       customer_phone: el.custPhone.value.trim(),
       shipping_address: deliveryLabel,
       payment_method: state.paymentMethod,
+      return_base_url: returnBaseUrl,
       items: state.cart.map(it => ({
         product_id: it.product_id, size: it.size, color: it.color, quantity: it.quantity,
       })),
@@ -706,6 +708,7 @@
 
       if (!data.ok) throw new Error(data.error || 'No se pudo procesar tu pedido.');
       if (data.payment?.mode === 'live' && (data.payment?.checkout_url || data.payment?.init_point)) {
+        state.cart = []; saveCart(); renderCart();
         window.location.href = data.payment.checkout_url || data.payment.init_point;
         return;
       }
