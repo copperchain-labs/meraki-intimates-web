@@ -140,7 +140,7 @@
   }
 
   function resolveImg(url) {
-    if (!url) return PAGE_SECTION === 'ninos' ? 'assets/sample-kids-1.png' : 'assets/sample-aurelia.png';
+    if (!url) return 'assets/meraki-icon.png';
     if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('assets/')) return url;
     if (state.mode === 'static' && url.startsWith('/uploads/')) return 'assets/' + url.split('/').pop();
     return url;
