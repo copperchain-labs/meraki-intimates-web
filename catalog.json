@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "updated_at": "2026-12-30T19:16:02.910Z",
+  "updated_at": "2026-12-30T19:18:12.773Z",
   "store": {
     "name": "Meraki Intimates",
     "tagline": "Lencería de autor pensada para acompañarte todos los días",
@@ -114,7 +114,7 @@
       "description": "",
       "price": 200,
       "final_price": 200,
-      "stock": 10,
+      "stock": 7,
       "sizes": [
         "85",
         "90",
