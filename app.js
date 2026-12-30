@@ -1093,9 +1093,16 @@
       document.querySelectorAll('.pay-option').forEach(o => o.classList.remove('selected'));
       opt.classList.add('selected');
       state.paymentMethod = opt.dataset.method;
-      el.cardFieldsBox?.classList.toggle('hidden', state.paymentMethod !== 'card');
-      el.mpInfoBox?.classList.toggle('hidden', state.paymentMethod !== 'mercadopago');
+      const isLiveMp = state.store?.mp_mode === 'live';
+      // En modo Mercado Pago real, Tarjeta también se paga seguro en Mercado Pago (Visa, MC, Amex, Débito sin cuenta)
+      el.cardFieldsBox?.classList.toggle('hidden', state.paymentMethod !== 'card' || isLiveMp);
+      el.mpInfoBox?.classList.toggle('hidden', !(state.paymentMethod === 'mercadopago' || (state.paymentMethod === 'card' && isLiveMp)));
       el.transferInfoBox?.classList.toggle('hidden', state.paymentMethod !== 'transfer');
+      if (isLiveMp && state.paymentMethod === 'card' && el.mpModeDesc) {
+        el.mpModeDesc.textContent = 'Al confirmar, te llevamos a Mercado Pago para pagar con tu tarjeta de Crédito o Débito (no necesitás cuenta).';
+      } else if (isLiveMp && state.paymentMethod === 'mercadopago' && el.mpModeDesc) {
+        el.mpModeDesc.textContent = 'Al confirmar, te llevamos a Mercado Pago para completar el pago de forma segura.';
+      }
     });
   });
 
