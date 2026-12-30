@@ -238,7 +238,7 @@
 
     if (!data && CONFIG_API_BASE) {
       try {
-        const res = await fetchWithTimeout(`${CONFIG_API_BASE}/api/store/catalog`, { cache: 'no-store' }, 4000);
+        const res = await fetchWithTimeout(`${CONFIG_API_BASE}/api/store/catalog`, { cache: 'no-store' }, 10000);
         if (res.ok) {
           const json = await res.json();
           if (json.ok) { state.mode = 'local'; state.apiBase = CONFIG_API_BASE; data = json; }

@@ -4,6 +4,6 @@
 // Cuando actives google-cloud/Code.gs en tu cuenta de Google, pegá tu link "/exec" abajo:
 window.MERAKI_CONFIG = {
   GOOGLE_CLOUD_URL: '',
-  API_BASE_URL: 'https://genesis-automation-origin-smoking.trycloudflare.com',
+  API_BASE_URL: 'https://29d5af3de5b8e1.app.lhr.life',
   STORE_NAME: 'Meraki Intimates',
 };
