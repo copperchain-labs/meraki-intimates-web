@@ -10,16 +10,16 @@
       whatsapp_number: '5493644750947',
     },
     categories: [
-      { id: 1, name: 'Lencería', section: 'adultos', discount_percent: 10 },
+      { id: 1, name: 'Lencería', section: 'adultos', discount_percent: 0 },
       { id: 2, name: 'Lencería erótica', section: 'adultos', discount_percent: 0 },
-      { id: 3, name: 'Pijamas', section: 'adultos', discount_percent: 5 },
-      { id: 4, name: 'Camisones', section: 'adultos', discount_percent: 5 },
+      { id: 3, name: 'Pijamas', section: 'adultos', discount_percent: 0 },
+      { id: 4, name: 'Camisones', section: 'adultos', discount_percent: 0 },
       { id: 5, name: 'Importados', section: 'adultos', discount_percent: 0 },
-      { id: 6, name: 'Calcetines/medias', section: 'adultos', discount_percent: 15 },
-      { id: 7, name: 'Ropa interior Kids', section: 'ninos', discount_percent: 10 },
-      { id: 8, name: 'Pijamas Kids', section: 'ninos', discount_percent: 5 },
+      { id: 6, name: 'Calcetines/medias', section: 'adultos', discount_percent: 0 },
+      { id: 7, name: 'Ropa interior Kids', section: 'ninos', discount_percent: 0 },
+      { id: 8, name: 'Pijamas Kids', section: 'ninos', discount_percent: 0 },
       { id: 9, name: 'Importados Kids', section: 'ninos', discount_percent: 0 },
-      { id: 10, name: 'Calcetines/medias Kids', section: 'ninos', discount_percent: 10 },
+      { id: 10, name: 'Calcetines/medias Kids', section: 'ninos', discount_percent: 0 },
       { id: 11, name: 'Conjuntos Kids', section: 'ninos', discount_percent: 0 },
     ],
     products: [],
@@ -663,6 +663,37 @@
     }
     const perm = await Notification.requestPermission();
     updateBellState();
+
+  // Canal instantáneo SSE: apenas subís o editás una prenda en la app, aparece al instante en la web
+  let sseSource = null;
+  function connectLiveStream() {
+    if (window.location.hostname.endsWith('github.io') || typeof EventSource === 'undefined') return;
+    if (sseSource) return;
+    try {
+      sseSource = new EventSource('/api/store/stream');
+      sseSource.onmessage = ev => {
+        try {
+          const data = JSON.parse(ev.data || '{}');
+          if (data.type === 'new_product' || data.type === 'discount_update') {
+            loadCatalog();
+            if (data.title && data.message) {
+              showToast(`${data.title}: ${data.message}`);
+              if (('Notification' in window) && Notification.permission === 'granted') {
+                try { new Notification(data.title, { body: data.message, icon: 'assets/meraki-icon.png' }); } catch {}
+              }
+            }
+          } else if (data.type === 'catalog_refresh') {
+            loadCatalog();
+          }
+        } catch {}
+      };
+      sseSource.onerror = () => {
+        try { sseSource.close(); } catch {}
+        sseSource = null;
+        setTimeout(connectLiveStream, 4000);
+      };
+    } catch {}
+  }
     if (perm === 'granted') {
       showToast('Avisos activados: te notificaremos novedades y descuentos.');
       try { new Notification('Meraki Intimates', { body: 'Avisos activados para nuevos ingresos y descuentos.', icon: 'assets/meraki-icon.png' }); } catch {}
@@ -701,6 +732,37 @@
   }
 
   updateBellState();
+
+  // Canal instantáneo SSE: apenas subís o editás una prenda en la app, aparece al instante en la web
+  let sseSource = null;
+  function connectLiveStream() {
+    if (window.location.hostname.endsWith('github.io') || typeof EventSource === 'undefined') return;
+    if (sseSource) return;
+    try {
+      sseSource = new EventSource('/api/store/stream');
+      sseSource.onmessage = ev => {
+        try {
+          const data = JSON.parse(ev.data || '{}');
+          if (data.type === 'new_product' || data.type === 'discount_update') {
+            loadCatalog();
+            if (data.title && data.message) {
+              showToast(`${data.title}: ${data.message}`);
+              if (('Notification' in window) && Notification.permission === 'granted') {
+                try { new Notification(data.title, { body: data.message, icon: 'assets/meraki-icon.png' }); } catch {}
+              }
+            }
+          } else if (data.type === 'catalog_refresh') {
+            loadCatalog();
+          }
+        } catch {}
+      };
+      sseSource.onerror = () => {
+        try { sseSource.close(); } catch {}
+        sseSource = null;
+        setTimeout(connectLiveStream, 4000);
+      };
+    } catch {}
+  }
 
   // Eventos de navegación, menú hamburguesa y dropdown Colecciones
   el.openMenuBtn?.addEventListener('click', () => el.menuBackdrop?.classList.remove('hidden'));
@@ -798,7 +860,8 @@
   el.checkoutForm?.addEventListener('submit', submitOrder);
 
   loadCatalog();
+  connectLiveStream();
   pollStoreEvents();
   setInterval(() => { if (state.mode !== 'static') loadCatalog(); }, 15000);
-  setInterval(() => { pollStoreEvents(); }, 6000);
+  setInterval(() => { if (!sseSource) pollStoreEvents(); }, 6000);
 })();
