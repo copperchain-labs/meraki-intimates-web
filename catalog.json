@@ -1,11 +1,16 @@
 {
   "ok": true,
-  "updated_at": "2026-12-30T08:30:22.136Z",
+  "updated_at": "2026-12-30T08:35:05.066Z",
   "store": {
     "name": "Meraki Intimates",
     "tagline": "Lencería de autor pensada para acompañarte todos los días",
     "currency": "ARS",
-    "whatsapp_number": "5493644350481"
+    "mp_mode": "simulated",
+    "whatsapp_number": "5493644350481",
+    "transfer_alias": "",
+    "transfer_cbu": "",
+    "transfer_holder": "Meraki Intimates",
+    "transfer_bank": "Mercado Pago / Banco"
   },
   "categories": [
     {

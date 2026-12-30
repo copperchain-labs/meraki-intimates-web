@@ -120,6 +120,12 @@
     confirmOrderBtn: document.getElementById('confirmOrderBtn'),
     cardFieldsBox: document.getElementById('cardFieldsBox'),
     mpInfoBox: document.getElementById('mpInfoBox'),
+    mpModeBadge: document.getElementById('mpModeBadge'),
+    mpModeDesc: document.getElementById('mpModeDesc'),
+    transferInfoBox: document.getElementById('transferInfoBox'),
+    transferBankLabel: document.getElementById('transferBankLabel'),
+    transferHolderLabel: document.getElementById('transferHolderLabel'),
+    transferDataRows: document.getElementById('transferDataRows'),
     custName: document.getElementById('custName'),
     custEmail: document.getElementById('custEmail'),
     custPhone: document.getElementById('custPhone'),
@@ -262,6 +268,42 @@
     renderNavElements();
     renderProducts();
     renderCart();
+    renderPaymentInfoBoxes();
+  }
+
+  function renderPaymentInfoBoxes() {
+    const s = state.store || {};
+    const isLiveMp = s.mp_mode === 'live';
+    if (el.mpModeBadge) el.mpModeBadge.textContent = isLiveMp ? 'Checkout Pro · ACTIVO' : 'Checkout Pro · Modo Prueba';
+    if (el.mpModeDesc) {
+      el.mpModeDesc.textContent = isLiveMp
+        ? 'Al confirmar, te llevamos a Mercado Pago para completar el pago de forma segura.'
+        : 'Modo prueba activo. Cargá tu Access Token de Mercado Pago en Meraki Manager para cobrar real.';
+    }
+
+    if (el.transferBankLabel) el.transferBankLabel.textContent = s.transfer_bank || 'Datos para transferencia';
+    if (el.transferHolderLabel) el.transferHolderLabel.textContent = s.transfer_holder ? `Titular: ${s.transfer_holder}` : '';
+    if (el.transferDataRows) {
+      const alias = (s.transfer_alias || '').trim();
+      const cbu = (s.transfer_cbu || '').trim();
+      if (!alias && !cbu) {
+        el.transferDataRows.innerHTML = '<p style="font-size:0.82rem;color:#8c6875;">Cargá tu Alias o CBU/CVU desde Meraki Manager → Ganancias → Cobros.</p>';
+      } else {
+        let html = '';
+        if (alias) {
+          html += `<div class="transfer-row"><div><span>Alias</span><strong>${escapeHtml(alias)}</strong></div><button type="button" class="btn-copy-mini" data-copy="${escapeAttr(alias)}">Copiar</button></div>`;
+        }
+        if (cbu) {
+          html += `<div class="transfer-row"><div><span>CBU / CVU</span><strong>${escapeHtml(cbu)}</strong></div><button type="button" class="btn-copy-mini" data-copy="${escapeAttr(cbu)}">Copiar</button></div>`;
+        }
+        el.transferDataRows.innerHTML = html;
+        el.transferDataRows.querySelectorAll('[data-copy]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            navigator.clipboard?.writeText(btn.dataset.copy).then(() => showToast('Copiado al portapapeles')).catch(() => showToast(btn.dataset.copy));
+          });
+        });
+      }
+    }
   }
 
   function syncCartWithCatalog() {
@@ -627,8 +669,8 @@
       }
 
       if (!data.ok) throw new Error(data.error || 'No se pudo procesar tu pedido.');
-      if (data.payment?.mode === 'live' && data.payment?.init_point) {
-        window.location.href = data.payment.init_point;
+      if (data.payment?.mode === 'live' && (data.payment?.checkout_url || data.payment?.init_point)) {
+        window.location.href = data.payment.checkout_url || data.payment.init_point;
         return;
       }
 
@@ -637,13 +679,27 @@
       state.cart = []; saveCart(); renderCart();
       if (state.mode !== 'static') await loadCatalog();
 
+      const payLabel = order.payment_method === 'card'
+        ? 'Tarjeta de Crédito / Débito'
+        : order.payment_method === 'transfer'
+          ? 'Transferencia (Alias / CBU / CVU)'
+          : 'Mercado Pago';
+      const transferDetails = order.payment_method === 'transfer'
+        ? [
+            state.store?.transfer_alias ? `Alias: ${state.store.transfer_alias}` : '',
+            state.store?.transfer_cbu ? `CBU/CVU: ${state.store.transfer_cbu}` : '',
+            state.store?.transfer_holder ? `Titular: ${state.store.transfer_holder}` : '',
+          ].filter(Boolean).join(' · ')
+        : '';
+
       const receiptPayload = {
         orderCode: order.order_code,
         customerName: order.customer_name,
         customerPhone: payload.customer_phone,
         customerEmail: payload.customer_email,
         deliveryLabel,
-        paymentLabel: order.payment_method === 'card' ? 'Tarjeta de Crédito / Débito' : 'Mercado Pago',
+        paymentLabel: payLabel,
+        transferDetails,
         discountTotal: Number(order.discount_total || 0),
         finalTotal: Number(order.subtotal_after_discount || 0),
         dateLabel: new Date().toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }),
@@ -658,6 +714,7 @@
         <div class="receipt-row"><span>Cliente</span><span>${escapeHtml(receiptPayload.customerName)}</span></div>
         <div class="receipt-row"><span>Entrega</span><span>${escapeHtml(receiptPayload.deliveryLabel)}</span></div>
         <div class="receipt-row"><span>Medio de pago</span><span>${escapeHtml(receiptPayload.paymentLabel)}</span></div>
+        ${transferDetails ? `<div class="receipt-row"><span>Cuenta</span><span>${escapeHtml(transferDetails)}</span></div>` : ''}
         ${receiptPayload.discountTotal > 0 ? `<div class="receipt-row"><span>Ahorro aplicado</span><span>−${formatARS(receiptPayload.discountTotal)}</span></div>` : ''}
         <div class="receipt-row"><span>Total abonado</span><strong>${formatARS(receiptPayload.finalTotal)}</strong></div>
         <div style="margin-top:14px;">
@@ -744,6 +801,7 @@
     if (r.customerEmail) drawPair('Email:', r.customerEmail);
     drawPair('Entrega:', r.deliveryLabel);
     drawPair('Medio de pago:', r.paymentLabel);
+    if (r.transferDetails) drawPair('Transferir a:', r.transferDetails);
 
     y -= 8;
     ops.push('0.99 0.94 0.96 rg 42 ' + (y - 8) + ' 511 24 re f');
@@ -1035,10 +1093,23 @@
       document.querySelectorAll('.pay-option').forEach(o => o.classList.remove('selected'));
       opt.classList.add('selected');
       state.paymentMethod = opt.dataset.method;
-      if (state.paymentMethod === 'card') { el.cardFieldsBox.classList.remove('hidden'); el.mpInfoBox.classList.add('hidden'); }
-      else { el.cardFieldsBox.classList.add('hidden'); el.mpInfoBox.classList.remove('hidden'); }
+      el.cardFieldsBox?.classList.toggle('hidden', state.paymentMethod !== 'card');
+      el.mpInfoBox?.classList.toggle('hidden', state.paymentMethod !== 'mercadopago');
+      el.transferInfoBox?.classList.toggle('hidden', state.paymentMethod !== 'transfer');
     });
   });
+
+  // Aviso al volver desde Mercado Pago Checkout Pro
+  const urlParams = new URLSearchParams(window.location.search);
+  const mpBack = urlParams.get('checkout');
+  const mpOrder = urlParams.get('order');
+  if (mpBack === 'success') {
+    showToast(`¡Pago aprobado en Mercado Pago${mpOrder ? ` (${mpOrder})` : ''}!`);
+  } else if (mpBack === 'pending') {
+    showToast(`Pago pendiente de acreditación${mpOrder ? ` (${mpOrder})` : ''}.`);
+  } else if (mpBack === 'failure') {
+    showToast('El pago en Mercado Pago no se completó. Podés intentar nuevamente.');
+  }
 
   el.cardNumber?.addEventListener('input', () => {
     const d = el.cardNumber.value.replace(/\D/g, '').slice(0, 16);

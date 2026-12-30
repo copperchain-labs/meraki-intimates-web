@@ -1141,3 +1141,70 @@ body {
   align-items: center;
   justify-content: center;
 }
+
+/* Tarjeta de datos bancarios Alias / CBU / CVU */
+.transfer-box {
+  background: #fff6f9;
+  border: 1.5px solid #fad2df;
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.transfer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  gap: 8px;
+}
+
+.transfer-head strong {
+  color: #4f2a38;
+  font-size: 0.92rem;
+}
+
+.transfer-head small {
+  color: #8f6776;
+  font-size: 0.78rem;
+}
+
+.transfer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #ffffff;
+  border: 1px solid #f7d9e4;
+  border-radius: 12px;
+  padding: 9px 12px;
+  margin-top: 7px;
+}
+
+.transfer-row span {
+  font-size: 0.76rem;
+  color: #8e6c79;
+  display: block;
+}
+
+.transfer-row strong {
+  font-size: 0.9rem;
+  color: #3f212d;
+  word-break: break-all;
+}
+
+.btn-copy-mini {
+  background: #ffe3ed;
+  color: #a94366;
+  border: none;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.btn-copy-mini:hover {
+  background: #feb7c9;
+  color: #ffffff;
+}
