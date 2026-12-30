@@ -7,7 +7,7 @@
     store: {
       name: 'Meraki Intimates',
       tagline: 'Lencería de autor para adultos y ropa interior suave para niños.',
-      whatsapp_number: '5493644750947',
+      whatsapp_number: '5493644350481',
     },
     categories: [
       { id: 1, name: 'Lencería', section: 'adultos', discount_percent: 0 },
@@ -624,7 +624,7 @@
       state.cart = []; saveCart(); renderCart();
       if (state.mode !== 'static') await loadCatalog();
 
-      const waDigits = String(state.store?.whatsapp_number || '5493644750947').replace(/\D/g, '');
+      const waDigits = String(state.store?.whatsapp_number || '5493644350481').replace(/\D/g, '');
       const itemsText = purchasedItems.map(it => `• ${it.quantity}× ${it.name} (Talle ${it.size}, ${it.color}) — ${formatARS(it.final_price * it.quantity)}`).join('\n');
       const waMsg = `Hola Meraki Intimates! Acabo de confirmar mi pedido *${order.order_code}*:\n${itemsText}\n\nTotal: *${formatARS(order.subtotal_after_discount)}*\nPago: ${order.payment_method === 'card' ? 'Tarjeta' : 'Mercado Pago'}\nCliente: ${order.customer_name}`;
       const waOrderUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(waMsg)}`;
