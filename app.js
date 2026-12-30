@@ -1,11 +1,12 @@
 (() => {
   const CART_KEY = 'meraki_intimates_cart_v1';
   const CLOUD_URL = (window.MERAKI_CONFIG?.GOOGLE_CLOUD_URL || '').trim();
+  const PAGE_SECTION = document.body.dataset.pageSection || 'adultos'; // 'adultos' | 'ninos'
 
   const FALLBACK_CATALOG = {
     store: {
       name: 'Meraki Intimates',
-      tagline: 'Lencería de autor para adultos y ropa interior de algodón suave para niños, pensada para sentirse cómodos todos los días.',
+      tagline: 'Lencería de autor para adultos y ropa interior suave para niños.',
       whatsapp_number: '',
     },
     categories: [
@@ -25,19 +26,21 @@
       { id: 4, category_id: 2, category_name: 'Corpiños', section: 'adultos', category_discount_percent: 0, name: 'Bralette Brisa Microfibra Soft', description: 'Microfibra segunda piel sin costuras visibles, ideal para usar todos los días.', price: 22900, final_price: 22900, stock: 25, sizes: ['85', '90', '95', '100', '105'], colors: ['Salvia', 'Nude', 'Negro'], image_url: 'assets/sample-brisa.png' },
       { id: 5, category_id: 3, category_name: 'Bombachas', section: 'adultos', category_discount_percent: 15, name: 'Pack x3 Colaless Encaje Suave', description: 'Tres colaless con cintura de encaje que no marca la ropa y refuerzo 100% algodón.', price: 21500, final_price: 18275, stock: 30, sizes: ['S', 'M', 'L', 'XL'], colors: ['Rosa & Salvia', 'Negro'], image_url: 'assets/sample-pack.png' },
       { id: 6, category_id: 5, category_name: 'Lencería Nocturna', section: 'adultos', category_discount_percent: 5, name: 'Bata & Camisón Satén Salvia', description: 'Set de camisón lencero con caída fluida en satén sedoso y bata corta con lazo a tono.', price: 54000, final_price: 51300, stock: 9, sizes: ['S', 'M', 'L'], colors: ['Salvia', 'Perla', 'Rosa'], image_url: 'assets/sample-saten.png' },
-      { id: 7, category_id: 6, category_name: 'Ropa Interior Niños', section: 'ninos', category_discount_percent: 10, name: 'Pack x3 Bombachitas Algodón Soft', description: 'Pack de 3 prendas 100% algodón peinado con elástico suave que no aprieta ni irrita la piel.', price: 15900, final_price: 14310, stock: 28, sizes: ['4', '6', '8', '10', '12'], colors: ['Rosa Pastel', 'Verde Salvia', 'Blanco'], image_url: 'assets/sample-kids-1.png' },
-      { id: 8, category_id: 7, category_name: 'Conjuntos Juveniles', section: 'ninos', category_discount_percent: 0, name: 'Conjunto Top & Culotte Algodón Kids', description: 'Top sin costuras con bretel cómodo y culotte a tono para moverse con total libertad.', price: 19500, final_price: 19500, stock: 20, sizes: ['8', '10', '12', '14'], colors: ['Rosa Meraki', 'Salvia', 'Crudo'], image_url: 'assets/sample-kids-2.png' },
-      { id: 9, category_id: 8, category_name: 'Pijamas Niños', section: 'ninos', category_discount_percent: 15, name: 'Pijama Botánico Algodón 2 Piezas', description: 'Remera de manga corta y short de algodón respirable con cintura elástica súper suave.', price: 27900, final_price: 23715, stock: 16, sizes: ['4', '6', '8', '10', '12', '14'], colors: ['Verde Oliva', 'Rosa Claro'], image_url: 'assets/sample-kids-3.png' },
+      { id: 7, category_id: 6, category_name: 'Ropa Interior Niños', section: 'ninos', category_discount_percent: 10, name: 'Pack x3 Bombachitas Algodón Soft', description: 'Pack de 3 prendas 100% algodón peinado con elástico suave que no aprieta ni irrita la piel.', price: 15900, final_price: 14310, stock: 28, sizes: ['4', '6', '8', '10', '12'], colors: ['Celeste', 'Rosa Pastel', 'Blanco'], image_url: 'assets/sample-kids-1.png' },
+      { id: 8, category_id: 7, category_name: 'Conjuntos Juveniles', section: 'ninos', category_discount_percent: 0, name: 'Conjunto Top & Culotte Algodón Kids', description: 'Top sin costuras con bretel cómodo y culotte a tono para moverse con total libertad.', price: 19500, final_price: 19500, stock: 20, sizes: ['8', '10', '12', '14'], colors: ['Rosa Pastel', 'Menta', 'Amarillo'], image_url: 'assets/sample-kids-2.png' },
+      { id: 9, category_id: 8, category_name: 'Pijamas Niños', section: 'ninos', category_discount_percent: 15, name: 'Pijama Nubes Algodón 2 Piezas', description: 'Remera de manga corta y short de algodón respirable con cintura elástica súper suave.', price: 27900, final_price: 23715, stock: 16, sizes: ['4', '6', '8', '10', '12', '14'], colors: ['Celeste Cielo', 'Menta', 'Coral'], image_url: 'assets/sample-kids-3.png' },
     ],
   };
 
   const state = {
     mode: 'local',
     store: null,
-    categories: [],
-    products: [],
-    selectedSection: 'all', // 'all' | 'adultos' | 'ninos'
+    allCategories: [],
+    allProducts: [],
+    categories: [], // filtradas por PAGE_SECTION
+    products: [],   // filtrados por PAGE_SECTION
     selectedCategory: 'all',
+    onlyOffers: false,
     searchQuery: '',
     sortBy: 'featured',
     cart: loadCart(),
@@ -49,22 +52,35 @@
   };
 
   const el = {
-    promoBarText: document.getElementById('promoBarText'),
-    storeTagline: document.getElementById('storeTagline'),
-    footerWhatsapp: document.getElementById('footerWhatsapp'),
     footerYear: document.getElementById('footerYear'),
-    countAdultos: document.getElementById('countAdultos'),
-    countNinos: document.getElementById('countNinos'),
-    cardSectionAdultos: document.getElementById('cardSectionAdultos'),
-    cardSectionNinos: document.getElementById('cardSectionNinos'),
-    categoryPills: document.getElementById('categoryPills'),
-    productGrid: document.getElementById('productGrid'),
-    catalogCount: document.getElementById('catalogCount'),
-    emptyState: document.getElementById('emptyState'),
+    openMenuBtn: document.getElementById('openMenuBtn'),
+    closeMenuBtn: document.getElementById('closeMenuBtn'),
+    menuBackdrop: document.getElementById('menuBackdrop'),
+    drawerSearchInput: document.getElementById('drawerSearchInput'),
+    sideCollectionsToggle: document.getElementById('sideCollectionsToggle'),
+    sideCollectionsList: document.getElementById('sideCollectionsList'),
+    sideOffersBtn: document.getElementById('sideOffersBtn'),
+    sideAllBtn: document.getElementById('sideAllBtn'),
+
+    toggleSearchBtn: document.getElementById('toggleSearchBtn'),
+    closeSearchBtn: document.getElementById('closeSearchBtn'),
+    searchBarDrop: document.getElementById('searchBarDrop'),
     searchInput: document.getElementById('searchInput'),
+
+    collectionsBtn: document.getElementById('collectionsBtn'),
+    collectionsMenu: document.getElementById('collectionsMenu'),
+    collectionsDynamicList: document.getElementById('collectionsDynamicList'),
+    dynamicNavPills: document.getElementById('dynamicNavPills'),
+    offersPillBtn: document.getElementById('offersPillBtn'),
+
+    catalogHeading: document.getElementById('catalogHeading'),
+    catalogCount: document.getElementById('catalogCount'),
+    clearFilterPill: document.getElementById('clearFilterPill'),
     sortSelect: document.getElementById('sortSelect'),
-    refreshCatalogBtn: document.getElementById('refreshCatalogBtn'),
+    productGrid: document.getElementById('productGrid'),
+    emptyState: document.getElementById('emptyState'),
     resetFiltersBtn: document.getElementById('resetFiltersBtn'),
+
     openCartBtn: document.getElementById('openCartBtn'),
     closeCartBtn: document.getElementById('closeCartBtn'),
     cartBackdrop: document.getElementById('cartBackdrop'),
@@ -76,6 +92,7 @@
     cartDiscount: document.getElementById('cartDiscount'),
     cartTotal: document.getElementById('cartTotal'),
     goToCheckoutBtn: document.getElementById('goToCheckoutBtn'),
+
     productModalBackdrop: document.getElementById('productModalBackdrop'),
     closeProductModal: document.getElementById('closeProductModal'),
     modalProductImg: document.getElementById('modalProductImg'),
@@ -92,6 +109,7 @@
     modalQtyVal: document.getElementById('modalQtyVal'),
     modalStockHint: document.getElementById('modalStockHint'),
     modalAddBtn: document.getElementById('modalAddBtn'),
+
     checkoutBackdrop: document.getElementById('checkoutBackdrop'),
     closeCheckoutModal: document.getElementById('closeCheckoutModal'),
     checkoutFormView: document.getElementById('checkoutFormView'),
@@ -118,10 +136,11 @@
     successMsg: document.getElementById('successMsg'),
     receiptCard: document.getElementById('receiptCard'),
     continueShoppingBtn: document.getElementById('continueShoppingBtn'),
+    waFab: document.getElementById('waFab'),
     toast: document.getElementById('toast'),
   };
 
-  el.footerYear.textContent = String(new Date().getFullYear());
+  if (el.footerYear) el.footerYear.textContent = String(new Date().getFullYear());
 
   function formatARS(num) {
     return new Intl.NumberFormat('es-AR', {
@@ -132,7 +151,7 @@
   }
 
   function resolveImg(url) {
-    if (!url) return 'assets/sample-aurelia.png';
+    if (!url) return PAGE_SECTION === 'ninos' ? 'assets/sample-kids-1.png' : 'assets/sample-aurelia.png';
     if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('assets/')) return url;
     if (state.mode === 'static' && url.startsWith('/uploads/')) return 'assets/' + url.split('/').pop();
     return url;
@@ -153,22 +172,42 @@
     toastTimer = setTimeout(() => el.toast.classList.add('hidden'), 2600);
   }
 
-  function setSection(section, scrollToCatalog = false) {
-    state.selectedSection = section;
-    state.selectedCategory = 'all';
+  function closeDropdown() {
+    el.collectionsMenu?.classList.add('hidden');
+    el.collectionsBtn?.classList.remove('open');
+    el.collectionsBtn?.setAttribute('aria-expanded', 'false');
+  }
 
-    el.cardSectionAdultos.classList.toggle('active', section === 'adultos' || section === 'all');
-    el.cardSectionNinos.classList.toggle('active', section === 'ninos');
-
-    document.querySelectorAll('[data-section-tab]').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.sectionTab === section);
-    });
-
-    renderCategories();
+  function selectCategory(catId, scroll = true) {
+    state.selectedCategory = String(catId);
+    state.onlyOffers = false;
+    closeDropdown();
+    el.menuBackdrop?.classList.add('hidden');
+    renderNavElements();
     renderProducts();
-    if (scrollToCatalog) {
-      document.getElementById('secciones')?.scrollIntoView({ behavior: 'smooth' });
-    }
+    if (scroll) document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function selectOffers(scroll = true) {
+    state.onlyOffers = !state.onlyOffers;
+    if (state.onlyOffers) state.selectedCategory = 'all';
+    closeDropdown();
+    el.menuBackdrop?.classList.add('hidden');
+    renderNavElements();
+    renderProducts();
+    if (scroll) document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function resetAllFilters() {
+    state.selectedCategory = 'all';
+    state.onlyOffers = false;
+    state.searchQuery = '';
+    if (el.searchInput) el.searchInput.value = '';
+    if (el.drawerSearchInput) el.drawerSearchInput.value = '';
+    closeDropdown();
+    el.menuBackdrop?.classList.add('hidden');
+    renderNavElements();
+    renderProducts();
   }
 
   async function loadCatalog() {
@@ -195,76 +234,90 @@
     if (!data) { state.mode = 'static'; data = FALLBACK_CATALOG; }
 
     state.store = data.store || FALLBACK_CATALOG.store;
-    state.categories = (data.categories || []).map(c => ({ ...c, section: c.section || 'adultos' }));
-    const catSecMap = new Map(state.categories.map(c => [c.id, c.section]));
+    state.allCategories = (data.categories || []).map(c => ({ ...c, section: c.section || 'adultos' }));
+    const catSecMap = new Map(state.allCategories.map(c => [c.id, c.section]));
     const rawProds = (data.products && data.products.length) ? data.products : (state.mode === 'static' ? FALLBACK_CATALOG.products : []);
-    state.products = rawProds.map(p => ({ ...p, section: p.section || catSecMap.get(p.category_id) || 'adultos' }));
+    state.allProducts = rawProds.map(p => ({ ...p, section: p.section || catSecMap.get(p.category_id) || 'adultos' }));
 
-    if (state.store?.tagline) el.storeTagline.textContent = state.store.tagline;
-    if (state.store?.whatsapp_number) el.footerWhatsapp.textContent = `WhatsApp: ${state.store.whatsapp_number}`;
+    // Filtrar categorías y productos para la página actual (Adultos en index.html, Niños en ninos.html)
+    state.categories = state.allCategories.filter(c => c.section === PAGE_SECTION);
+    state.products = state.allProducts.filter(p => p.section === PAGE_SECTION);
 
-    const promoCats = state.categories.filter(c => Number(c.discount_percent) > 0);
-    if (promoCats.length > 0) {
-      el.promoBarText.textContent = 'PROMOS ACTIVAS  —  ' + promoCats.map(c => `${c.name}: ${c.discount_percent}% OFF`).join('  ·  ');
+    // Configurar WhatsApp si está cargado
+    const waDigits = String(state.store?.whatsapp_number || '').replace(/\D/g, '');
+    if (waDigits && el.waFab) {
+      el.waFab.href = `https://wa.me/${waDigits}?text=${encodeURIComponent('Hola Meraki Intimates! Quiero consultar por una prenda.')}`;
+      el.waFab.target = '_blank';
+      el.waFab.rel = 'noopener';
     }
 
-    const adultosCount = state.products.filter(p => p.section === 'adultos').length;
-    const ninosCount = state.products.filter(p => p.section === 'ninos').length;
-    el.countAdultos.textContent = `${adultosCount} prendas disponibles →`;
-    el.countNinos.textContent = `${ninosCount} prendas disponibles →`;
-
     syncCartWithCatalog();
-    renderCategories();
+    renderNavElements();
     renderProducts();
     renderCart();
   }
 
   function syncCartWithCatalog() {
-    const byId = new Map(state.products.map(p => [p.id, p]));
-    state.cart = state.cart.filter(item => byId.has(item.product_id)).map(item => {
-      const p = byId.get(item.product_id);
-      return {
-        ...item, name: p.name, image_url: p.image_url, price: p.price,
-        final_price: p.final_price, discount_percent: p.category_discount_percent,
-        max_stock: p.stock, quantity: Math.min(item.quantity, Math.max(1, p.stock)),
-      };
-    });
+    const byId = new Map(state.allProducts.map(p => [p.id, p]));
+    state.cart = state.cart
+      .filter(item => byId.has(item.product_id))
+      .map(item => {
+        const p = byId.get(item.product_id);
+        return {
+          ...item, name: p.name, image_url: p.image_url, price: p.price,
+          final_price: p.final_price, discount_percent: p.category_discount_percent,
+          max_stock: p.stock, quantity: Math.min(item.quantity, Math.max(1, p.stock)),
+        };
+      });
     saveCart();
   }
 
-  function renderCategories() {
-    const visibleCats = state.selectedSection === 'all'
-      ? state.categories
-      : state.categories.filter(c => c.section === state.selectedSection);
-
-    const pills = [
-      `<button type="button" class="cat-pill ${state.selectedCategory === 'all' ? 'active' : ''}" data-cat="all">
-        Todas
-      </button>`,
-    ];
-    for (const c of visibleCats) {
-      const isActive = String(state.selectedCategory) === String(c.id);
-      const offBadge = c.discount_percent > 0 ? `<span class="pill-off">${c.discount_percent}% OFF</span>` : '';
-      pills.push(
-        `<button type="button" class="cat-pill ${isActive ? 'active' : ''}" data-cat="${c.id}">
-          ${escapeHtml(c.name)} ${offBadge}
-        </button>`
-      );
-    }
-    el.categoryPills.innerHTML = pills.join('');
-    el.categoryPills.querySelectorAll('.cat-pill').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.selectedCategory = btn.dataset.cat;
-        renderCategories();
-        renderProducts();
+  function renderNavElements() {
+    // 1. Dropdown Colecciones
+    if (el.collectionsDynamicList) {
+      el.collectionsDynamicList.innerHTML = state.categories.map(c => {
+        const badge = c.discount_percent > 0 ? `<span class="mini-badge off">-${c.discount_percent}%</span>` : '';
+        return `<button type="button" class="dropdown-item" data-pick-cat="${c.id}"><span>${escapeHtml(c.name)}</span>${badge}</button>`;
+      }).join('');
+      el.collectionsDynamicList.querySelectorAll('[data-pick-cat]').forEach(btn => {
+        btn.addEventListener('click', () => selectCategory(btn.dataset.pickCat, true));
       });
-    });
+    }
+
+    // 2. Pills horizontales
+    if (el.dynamicNavPills) {
+      el.dynamicNavPills.innerHTML = state.categories.map(c => {
+        const isActive = !state.onlyOffers && String(state.selectedCategory) === String(c.id);
+        const badge = c.discount_percent > 0 ? `<span class="mini-badge off">-${c.discount_percent}%</span>` : '';
+        return `<button type="button" class="nav-pill ${isActive ? 'active' : ''}" data-pill-cat="${c.id}">${escapeHtml(c.name)} ${badge}</button>`;
+      }).join('');
+      el.dynamicNavPills.querySelectorAll('[data-pill-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.pillCat;
+          if (String(state.selectedCategory) === String(id)) resetAllFilters();
+          else selectCategory(id, true);
+        });
+      });
+    }
+
+    // 3. Menú lateral (hamburguesa)
+    if (el.sideCollectionsList) {
+      el.sideCollectionsList.innerHTML = state.categories.map(c => {
+        const badge = c.discount_percent > 0 ? `<span class="mini-badge off">-${c.discount_percent}%</span>` : '';
+        return `<button type="button" class="side-sub-item" data-side-cat="${c.id}"><span>${escapeHtml(c.name)}</span>${badge}</button>`;
+      }).join('');
+      el.sideCollectionsList.querySelectorAll('[data-side-cat]').forEach(btn => {
+        btn.addEventListener('click', () => selectCategory(btn.dataset.sideCat, true));
+      });
+    }
+
+    el.offersPillBtn?.classList.toggle('active', state.onlyOffers);
   }
 
   function getFilteredProducts() {
     let list = [...state.products];
-    if (state.selectedSection !== 'all') {
-      list = list.filter(p => p.section === state.selectedSection);
+    if (state.onlyOffers) {
+      list = list.filter(p => Number(p.category_discount_percent) > 0);
     }
     if (state.selectedCategory !== 'all') {
       list = list.filter(p => String(p.category_id) === String(state.selectedCategory));
@@ -285,8 +338,16 @@
 
   function renderProducts() {
     const list = getFilteredProducts();
-    const secLabel = state.selectedSection === 'adultos' ? ' en Adultos' : state.selectedSection === 'ninos' ? ' en Niños' : '';
-    el.catalogCount.textContent = list.length === 1 ? `1 prenda disponible${secLabel}` : `${list.length} prendas disponibles${secLabel}`;
+    const activeCat = state.categories.find(c => String(c.id) === String(state.selectedCategory));
+    const hasActiveFilter = state.selectedCategory !== 'all' || state.onlyOffers || state.searchQuery.trim() !== '';
+
+    if (el.catalogHeading) {
+      if (state.onlyOffers) el.catalogHeading.textContent = PAGE_SECTION === 'ninos' ? 'Ofertas Meraki Kids' : 'Ofertas Meraki';
+      else if (activeCat) el.catalogHeading.textContent = activeCat.name;
+      else el.catalogHeading.textContent = PAGE_SECTION === 'ninos' ? 'Colección Meraki Kids' : 'Colección Meraki';
+    }
+    el.clearFilterPill?.classList.toggle('hidden', !hasActiveFilter);
+    el.catalogCount.textContent = list.length === 1 ? '1 prenda disponible' : `${list.length} prendas disponibles`;
 
     if (!list.length) {
       el.productGrid.innerHTML = '';
@@ -299,13 +360,11 @@
       const hasDiscount = p.category_discount_percent > 0;
       const imgSrc = resolveImg(p.image_url);
       const outOfStock = p.stock <= 0;
-      const secText = p.section === 'ninos' ? 'Niños' : 'Adultos';
       return `
         <article class="product-card">
           <div class="product-media" data-open="${p.id}">
             <img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(p.name)}" loading="lazy" />
-            ${hasDiscount ? `<span class="discount-tag">${p.category_discount_percent}% OFF</span>` : ''}
-            <span class="section-badge ${p.section}">${secText}</span>
+            ${hasDiscount ? `<span class="promo-pill-badge">${p.category_discount_percent}% PROMO</span>` : ''}
             <span class="stock-tag">${outOfStock ? 'Sin stock' : `Stock: ${p.stock}`}</span>
           </div>
           <div class="product-body">
@@ -329,13 +388,13 @@
 
     el.productGrid.querySelectorAll('[data-open]').forEach(node => {
       node.addEventListener('click', () => {
-        const p = state.products.find(x => x.id === Number(node.dataset.open));
+        const p = state.allProducts.find(x => x.id === Number(node.dataset.open));
         if (p) openProductModal(p);
       });
     });
     el.productGrid.querySelectorAll('[data-quick-add]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const p = state.products.find(x => x.id === Number(btn.dataset.quickAdd));
+        const p = state.allProducts.find(x => x.id === Number(btn.dataset.quickAdd));
         if (p) addToCart(p, (p.sizes && p.sizes[0]) || 'Único', (p.colors && p.colors[0]) || 'Clásico', 1);
       });
     });
@@ -349,15 +408,15 @@
 
     el.modalProductImg.src = resolveImg(p.image_url);
     el.modalProductImg.alt = p.name;
-    el.modalCategory.textContent = `${p.section === 'ninos' ? 'NIÑOS' : 'ADULTOS'} · ${p.category_name}`;
+    el.modalCategory.textContent = p.category_name;
     el.modalTitle.textContent = p.name;
-    el.modalDescription.textContent = p.description || 'Prenda Meraki Intimates.';
+    el.modalDescription.textContent = p.description || 'Prenda Meraki.';
     el.modalPriceFinal.textContent = formatARS(p.final_price);
 
     if (p.category_discount_percent > 0) {
       el.modalPriceOld.textContent = formatARS(p.price);
       el.modalPriceOld.classList.remove('hidden');
-      el.modalDiscountTag.textContent = `${p.category_discount_percent}% OFF`;
+      el.modalDiscountTag.textContent = `${p.category_discount_percent}% PROMO`;
       el.modalDiscountTag.classList.remove('hidden');
     } else {
       el.modalPriceOld.classList.add('hidden');
@@ -422,7 +481,7 @@
     el.cartCountSubtitle.textContent = totals.count === 1 ? '1 prenda' : `${totals.count} prendas`;
 
     if (!state.cart.length) {
-      el.cartItemsContainer.innerHTML = `<div class="cart-empty"><p>Tu carrito está vacío.</p><small>Elegí tus prendas favoritas para empezar.</small></div>`;
+      el.cartItemsContainer.innerHTML = `<div class="cart-empty"><p>Tu carrito está vacío.</p><small>Podés combinar prendas de Adultos y Kids.</small></div>`;
       el.cartGross.textContent = formatARS(0);
       el.cartDiscountRow.classList.add('hidden');
       el.cartTotal.textContent = formatARS(0);
@@ -586,43 +645,74 @@
   }
   function escapeAttr(s) { return escapeHtml(s).replace(/'/g, '&#39;'); }
 
-  // Eventos de secciones Adultos / Niños
-  document.querySelectorAll('[data-section-btn]').forEach(b => {
-    b.addEventListener('click', () => setSection(b.dataset.sectionBtn, false));
+  // Eventos de navegación, menú hamburguesa y dropdown Colecciones
+  el.openMenuBtn?.addEventListener('click', () => el.menuBackdrop?.classList.remove('hidden'));
+  el.closeMenuBtn?.addEventListener('click', () => el.menuBackdrop?.classList.add('hidden'));
+  el.menuBackdrop?.addEventListener('click', e => { if (e.target === el.menuBackdrop) el.menuBackdrop.classList.add('hidden'); });
+  el.sideCollectionsToggle?.addEventListener('click', () => el.sideCollectionsList?.classList.toggle('hidden'));
+  el.sideOffersBtn?.addEventListener('click', () => selectOffers(true));
+  el.sideAllBtn?.addEventListener('click', resetAllFilters);
+
+  el.toggleSearchBtn?.addEventListener('click', () => {
+    el.searchBarDrop?.classList.toggle('hidden');
+    if (!el.searchBarDrop?.classList.contains('hidden')) el.searchInput?.focus();
   });
-  document.querySelectorAll('[data-section-tab]').forEach(b => {
-    b.addEventListener('click', () => setSection(b.dataset.sectionTab, false));
-  });
-  document.querySelectorAll('[data-jump-section]').forEach(b => {
-    b.addEventListener('click', () => setSection(b.dataset.jumpSection, true));
-  });
-  document.querySelectorAll('[data-nav-section]').forEach(a => {
-    a.addEventListener('click', () => setSection(a.dataset.navSection, false));
+  el.closeSearchBtn?.addEventListener('click', () => {
+    el.searchBarDrop?.classList.add('hidden');
+    state.searchQuery = '';
+    if (el.searchInput) el.searchInput.value = '';
+    renderProducts();
   });
 
-  el.searchInput.addEventListener('input', () => { state.searchQuery = el.searchInput.value; renderProducts(); });
-  el.sortSelect.addEventListener('change', () => { state.sortBy = el.sortSelect.value; renderProducts(); });
-  el.refreshCatalogBtn.addEventListener('click', () => loadCatalog().then(() => showToast('Catálogo actualizado')));
-  el.resetFiltersBtn.addEventListener('click', () => {
-    state.selectedSection = 'all'; state.selectedCategory = 'all'; state.searchQuery = ''; el.searchInput.value = '';
-    setSection('all', false);
+  el.searchInput?.addEventListener('input', () => {
+    state.searchQuery = el.searchInput.value;
+    renderProducts();
+  });
+  el.drawerSearchInput?.addEventListener('input', () => {
+    state.searchQuery = el.drawerSearchInput.value;
+    renderProducts();
   });
 
-  el.openCartBtn.addEventListener('click', () => el.cartBackdrop.classList.remove('hidden'));
-  el.closeCartBtn.addEventListener('click', () => el.cartBackdrop.classList.add('hidden'));
-  el.cartBackdrop.addEventListener('click', e => { if (e.target === el.cartBackdrop) el.cartBackdrop.classList.add('hidden'); });
-  el.closeProductModal.addEventListener('click', () => el.productModalBackdrop.classList.add('hidden'));
-  el.productModalBackdrop.addEventListener('click', e => { if (e.target === el.productModalBackdrop) el.productModalBackdrop.classList.add('hidden'); });
-  el.modalQtyMinus.addEventListener('click', () => { if (state.modalQty > 1) { state.modalQty--; el.modalQtyVal.textContent = String(state.modalQty); } });
-  el.modalQtyPlus.addEventListener('click', () => { const max = state.modalProduct?.stock || 1; if (state.modalQty < max) { state.modalQty++; el.modalQtyVal.textContent = String(state.modalQty); } });
-  el.modalAddBtn.addEventListener('click', () => {
+  el.collectionsBtn?.addEventListener('click', e => {
+    e.stopPropagation();
+    const isHidden = el.collectionsMenu.classList.toggle('hidden');
+    el.collectionsBtn.classList.toggle('open', !isHidden);
+    el.collectionsBtn.setAttribute('aria-expanded', String(!isHidden));
+  });
+  document.addEventListener('click', e => {
+    if (!document.getElementById('collectionsDropdown')?.contains(e.target)) closeDropdown();
+  });
+
+  el.offersPillBtn?.addEventListener('click', () => selectOffers(true));
+  el.clearFilterPill?.addEventListener('click', resetAllFilters);
+  el.resetFiltersBtn?.addEventListener('click', resetAllFilters);
+  el.sortSelect?.addEventListener('change', () => { state.sortBy = el.sortSelect.value; renderProducts(); });
+
+  // Paneles clickeables del hero
+  document.querySelectorAll('[data-hero-filter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetName = (btn.dataset.heroFilter || '').toLowerCase();
+      const found = state.categories.find(c => c.name.toLowerCase().includes(targetName));
+      if (found) selectCategory(found.id, true);
+      else document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  el.openCartBtn?.addEventListener('click', () => el.cartBackdrop.classList.remove('hidden'));
+  el.closeCartBtn?.addEventListener('click', () => el.cartBackdrop.classList.add('hidden'));
+  el.cartBackdrop?.addEventListener('click', e => { if (e.target === el.cartBackdrop) el.cartBackdrop.classList.add('hidden'); });
+  el.closeProductModal?.addEventListener('click', () => el.productModalBackdrop.classList.add('hidden'));
+  el.productModalBackdrop?.addEventListener('click', e => { if (e.target === el.productModalBackdrop) el.productModalBackdrop.classList.add('hidden'); });
+  el.modalQtyMinus?.addEventListener('click', () => { if (state.modalQty > 1) { state.modalQty--; el.modalQtyVal.textContent = String(state.modalQty); } });
+  el.modalQtyPlus?.addEventListener('click', () => { const max = state.modalProduct?.stock || 1; if (state.modalQty < max) { state.modalQty++; el.modalQtyVal.textContent = String(state.modalQty); } });
+  el.modalAddBtn?.addEventListener('click', () => {
     if (!state.modalProduct) return;
     addToCart(state.modalProduct, state.modalSize, state.modalColor, state.modalQty);
     el.productModalBackdrop.classList.add('hidden');
   });
-  el.goToCheckoutBtn.addEventListener('click', openCheckout);
-  el.closeCheckoutModal.addEventListener('click', () => el.checkoutBackdrop.classList.add('hidden'));
-  el.continueShoppingBtn.addEventListener('click', () => el.checkoutBackdrop.classList.add('hidden'));
+  el.goToCheckoutBtn?.addEventListener('click', openCheckout);
+  el.closeCheckoutModal?.addEventListener('click', () => el.checkoutBackdrop.classList.add('hidden'));
+  el.continueShoppingBtn?.addEventListener('click', () => el.checkoutBackdrop.classList.add('hidden'));
 
   document.querySelectorAll('.pay-option').forEach(opt => {
     opt.addEventListener('click', () => {
@@ -634,21 +724,21 @@
     });
   });
 
-  el.cardNumber.addEventListener('input', () => {
+  el.cardNumber?.addEventListener('input', () => {
     const d = el.cardNumber.value.replace(/\D/g, '').slice(0, 16);
     const g = d.replace(/(.{4})/g, '$1 ').trim();
     el.cardNumber.value = g;
     el.vcNumberPreview.textContent = g || '•••• •••• •••• 4242';
   });
-  el.cardExp.addEventListener('input', () => {
+  el.cardExp?.addEventListener('input', () => {
     const d = el.cardExp.value.replace(/\D/g, '').slice(0, 4);
     el.cardExp.value = d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
     el.vcExpPreview.textContent = el.cardExp.value || '12/28';
   });
-  el.custName.addEventListener('input', () => {
+  el.custName?.addEventListener('input', () => {
     el.vcHolderPreview.textContent = (el.custName.value.trim() || 'TITULAR DE TARJETA').toUpperCase();
   });
-  el.checkoutForm.addEventListener('submit', submitOrder);
+  el.checkoutForm?.addEventListener('submit', submitOrder);
 
   loadCatalog();
   setInterval(() => { if (state.mode !== 'static') loadCatalog(); }, 30000);

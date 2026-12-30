@@ -3,131 +3,162 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Meraki Intimates — Lencería &amp; Ropa Interior Adultos y Niños</title>
+  <title>Meraki Intimates — Lencería &amp; Ropa Interior</title>
   <link rel="icon" type="image/png" href="assets/meraki-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <!-- Barra superior oliva con promos activas -->
-  <div class="promo-bar" id="promoBar">
-    <span id="promoBarText">Envíos a todo el país · Sección Adultos y Niños · Pagá con Tarjeta o Mercado Pago</span>
+<body data-page-section="adultos">
+  <!-- Barra superior minimalista de confianza -->
+  <div class="top-trust-bar">
+    <div class="container trust-items">
+      <span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        COMPRA 100% SEGURA
+      </span>
+      <span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        ENVÍOS A TODO EL PAÍS
+      </span>
+      <span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        CAMBIOS Y DEVOLUCIONES EN 30 DÍAS
+      </span>
+    </div>
   </div>
 
-  <!-- Header con logo real Meraki -->
-  <header class="header">
-    <div class="container header-inner">
-      <a href="#top" class="brand" aria-label="Meraki Intimates">
-        <img src="assets/meraki-logo.png" alt="Meraki Intimates" class="brand-logo" />
-        <span class="brand-sub">INTIMATES</span>
+  <!-- Header limpio de 3 columnas + pills con desplegable Colecciones -->
+  <header class="site-header">
+    <div class="container header-top-row">
+      <button class="icon-btn" id="openMenuBtn" type="button" aria-label="Abrir menú">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <line x1="3" y1="7" x2="21" y2="7"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="17" x2="21" y2="17"></line>
+        </svg>
+      </button>
+
+      <a href="index.html" class="center-brand" aria-label="Meraki Intimates">
+        <img src="assets/meraki-logo.png" alt="Meraki Intimates" class="center-brand-logo" />
       </a>
 
-      <nav class="nav-links">
-        <a href="#secciones" data-nav-section="adultos">Adultos</a>
-        <a href="#secciones" data-nav-section="ninos">Niños</a>
-        <a href="#catalogo" data-nav-section="all">Ver todo</a>
-        <a href="#beneficios">Medios de Pago</a>
-      </nav>
-
-      <div class="header-actions">
-        <div class="search-box">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"></circle>
-            <path d="m21 21-4.35-4.35"></path>
+      <div class="header-right-icons">
+        <button class="icon-btn" id="toggleSearchBtn" type="button" aria-label="Buscar">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="11" cy="11" r="7.5"></circle>
+            <path d="m20 20-3.8-3.8"></path>
           </svg>
-          <input type="search" id="searchInput" placeholder="Buscar prenda..." aria-label="Buscar productos" />
-        </div>
+        </button>
 
-        <button class="cart-trigger" id="openCartBtn" type="button" aria-label="Abrir carrito">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+        <button class="icon-btn bag-btn" id="openCartBtn" type="button" aria-label="Abrir carrito">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
             <path d="M3 6h18"></path>
             <path d="M16 10a4 4 0 0 1-8 0"></path>
           </svg>
-          <span class="cart-label">Carrito</span>
-          <span class="cart-badge" id="cartBadge">0</span>
+          <span class="bag-count" id="cartBadge">0</span>
         </button>
       </div>
     </div>
+
+    <!-- Buscador expandible -->
+    <div class="search-bar-drop hidden" id="searchBarDrop">
+      <div class="container search-bar-inner">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.35-4.35"></path>
+        </svg>
+        <input type="search" id="searchInput" placeholder="¿Qué estás buscando? Ej: conjunto, body, bombacha..." aria-label="Buscar productos" />
+        <button type="button" class="clear-search-btn" id="closeSearchBtn">✕</button>
+      </div>
+    </div>
+
+    <!-- Fila de pills centradas estilo boutique -->
+    <nav class="pill-nav-row" aria-label="Categorías y colecciones">
+      <div class="container pill-nav-inner" id="pillNavInner">
+        <!-- Dropdown Colecciones -->
+        <div class="dropdown-wrap" id="collectionsDropdown">
+          <button type="button" class="nav-pill has-dropdown" id="collectionsBtn" aria-expanded="false">
+            Colecciones <span class="chev">⌄</span>
+          </button>
+          <div class="dropdown-menu hidden" id="collectionsMenu">
+            <div id="collectionsDynamicList"></div>
+            <div class="dropdown-sep"></div>
+            <a href="ninos.html" class="dropdown-item dropdown-kids">
+              <span>Niños</span>
+              <span class="mini-badge kids">KIDS →</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Pills dinámicas de categorías Adultos -->
+        <div class="dynamic-nav-pills" id="dynamicNavPills"></div>
+
+        <!-- Acceso directo a página Niños -->
+        <a href="ninos.html" class="nav-pill kids-link-pill">
+          Niños <span class="mini-badge kids">NUEVO</span>
+        </a>
+
+        <!-- Filtro Ofertas -->
+        <button type="button" class="nav-pill offers-pill" id="offersPillBtn">
+          Ofertas
+        </button>
+      </div>
+    </nav>
   </header>
 
-  <!-- Hero botánico & delicado -->
-  <section class="hero" id="top">
-    <div class="container hero-grid">
-      <div class="hero-copy">
-        <span class="eyebrow">MERAKI INTIMATES · ADULTOS &amp; NIÑOS</span>
-        <h1>Suavidad, calce real y diseño pensado para <em>toda la familia</em>.</h1>
-        <p id="storeTagline">
-          Lencería de autor para adultos y ropa interior de algodón suave para niños, pensada para sentirse cómodos todos los días.
-        </p>
-        <div class="hero-cta">
-          <button type="button" class="btn btn-primary" data-jump-section="adultos">Sección Adultos</button>
-          <button type="button" class="btn btn-sage" data-jump-section="ninos">Sección Niños</button>
-        </div>
-        <div class="hero-trust">
-          <div>
-            <strong>Tarjeta y Mercado Pago</strong>
-            <span>Elegí tu medio de pago al finalizar</span>
-          </div>
-          <div>
-            <strong>Adultos y Niños</strong>
-            <span>Talles reales y telas suaves</span>
-          </div>
-        </div>
-      </div>
+  <!-- Galería panorámica de 5 paneles redondeados -->
+  <section class="hero-strip-section" id="top">
+    <div class="container-wide">
+      <div class="hero-strip-grid">
+        <button type="button" class="strip-panel side-panel" data-hero-filter="Bodys" style="--panel-bg: url('assets/sample-selene.png')">
+          <div class="panel-overlay"></div>
+          <span class="panel-label">Bodys</span>
+        </button>
 
-      <div class="hero-visual">
-        <div class="hero-card-art">
-          <div class="hero-card-badge">COLECCIÓN EN VIVO</div>
-          <div class="hero-logo-wrap">
-            <img src="assets/meraki-logo.png" alt="Logo Meraki" class="hero-logo-img" />
-          </div>
-          <div class="hero-palette-dots">
-            <span class="dot dot-pink" title="Rosa Meraki"></span>
-            <span class="dot dot-sage" title="Verde Salvia"></span>
-            <span class="dot dot-olive" title="Verde Oliva"></span>
-          </div>
-          <div class="hero-card-caption">
-            <span>Hecho con alma y detalle</span>
-            <small>Lencería Adultos · Línea Kids</small>
+        <div class="strip-panel main-panel" style="--panel-bg: url('assets/sample-aurelia.png')">
+          <div class="panel-overlay main-ov"></div>
+          <div class="main-panel-content">
+            <span class="main-panel-kicker" id="heroKicker">NUEVA TEMPORADA MERAKI</span>
+            <h1 id="heroHeadline">Lencería pensada para vos</h1>
+            <p id="heroSubline">Descuentos activos por categoría · Tarjeta y Mercado Pago</p>
+            <a href="#catalogo" class="btn-hero-white" id="heroCtaBtn">ELEGIR LAS MÍAS</a>
           </div>
         </div>
+
+        <button type="button" class="strip-panel side-panel" data-hero-filter="Conjuntos" style="--panel-bg: url('assets/sample-alma.png')">
+          <div class="panel-overlay"></div>
+          <span class="panel-label">Conjuntos</span>
+        </button>
+
+        <button type="button" class="strip-panel side-panel" data-hero-filter="Bombachas" style="--panel-bg: url('assets/sample-pack.png')">
+          <div class="panel-overlay"></div>
+          <span class="panel-label">Packs</span>
+        </button>
+
+        <a href="ninos.html" class="strip-panel side-panel kids-teaser-panel" style="--panel-bg: url('assets/sample-kids-1.png')">
+          <div class="panel-overlay kids-ov"></div>
+          <span class="panel-label">Meraki Kids →</span>
+        </a>
       </div>
     </div>
   </section>
 
-  <!-- Selector protagónico Adultos vs Niños -->
-  <section class="sections-showcase" id="secciones">
+  <!-- Catálogo Adultos -->
+  <main class="catalog-section" id="catalogo">
     <div class="container">
-      <div class="section-cards">
-        <button type="button" class="section-card card-adultos active" data-section-btn="adultos" id="cardSectionAdultos">
-          <div class="sc-pill">LÍNEA ADULTOS</div>
-          <h3>Adultos</h3>
-          <p>Conjuntos, corpiños, bombachas, bodys y lencería nocturna.</p>
-          <span class="sc-count" id="countAdultos">Cargando...</span>
-        </button>
-
-        <button type="button" class="section-card card-ninos" data-section-btn="ninos" id="cardSectionNinos">
-          <div class="sc-pill">LÍNEA KIDS</div>
-          <h3>Niños</h3>
-          <p>Ropa interior de algodón suave, tops juveniles y pijamas kids.</p>
-          <span class="sc-count" id="countNinos">Cargando...</span>
-        </button>
-      </div>
-
-      <div class="section-switcher-bar">
-        <div class="segmented-tabs" role="tablist">
-          <button type="button" class="seg-btn active" data-section-tab="all">Todo</button>
-          <button type="button" class="seg-btn" data-section-tab="adultos">Adultos</button>
-          <button type="button" class="seg-btn" data-section-tab="ninos">Niños</button>
+      <div class="catalog-toolbar">
+        <div>
+          <h2 id="catalogHeading">Colección Meraki</h2>
+          <p id="catalogCount">Cargando prendas...</p>
         </div>
 
-        <div class="sort-wrap">
-          <label for="sortSelect">Ordenar:</label>
-          <select id="sortSelect">
-            <option value="featured">Novedades</option>
+        <div class="toolbar-right">
+          <button type="button" class="btn-chip-reset hidden" id="clearFilterPill">✕ Ver todo</button>
+          <select id="sortSelect" aria-label="Ordenar productos">
+            <option value="featured">Destacados</option>
             <option value="price-asc">Menor precio</option>
             <option value="price-desc">Mayor precio</option>
             <option value="discount">Mayor descuento</option>
@@ -135,46 +166,27 @@
         </div>
       </div>
 
-      <div class="category-pills" id="categoryPills"></div>
-    </div>
-  </section>
-
-  <!-- Catálogo -->
-  <main class="catalog-section" id="catalogo">
-    <div class="container">
-      <div class="catalog-meta">
-        <p id="catalogCount">Cargando colección...</p>
-        <button class="btn-link" id="refreshCatalogBtn" type="button">↻ Actualizar</button>
-      </div>
-
       <div class="product-grid" id="productGrid"></div>
 
       <div class="empty-state hidden" id="emptyState">
         <h3>No encontramos prendas con ese filtro</h3>
-        <p>Probá cambiando de sección o categoría.</p>
-        <button class="btn btn-outline" id="resetFiltersBtn" type="button">Ver toda la tienda</button>
+        <p>Probá ver toda la colección o buscar con otra palabra.</p>
+        <button class="btn btn-primary" id="resetFiltersBtn" type="button">Ver toda la colección</button>
       </div>
     </div>
   </main>
 
-  <!-- Beneficios -->
-  <section class="benefits-section" id="beneficios">
-    <div class="container benefits-grid">
-      <article class="benefit-card">
-        <div class="benefit-icon">✿</div>
-        <h3>Sección Adultos &amp; Niños</h3>
-        <p>Lencería delicada para adultos y prendas de algodón peinado hipoalergénico para los más chicos.</p>
-      </article>
-      <article class="benefit-card">
-        <div class="benefit-icon">◈</div>
-        <h3>Tarjeta o Mercado Pago</h3>
-        <p>Elegí abonar con tarjeta de crédito/débito o con tu cuenta de Mercado Pago en simples pasos.</p>
-      </article>
-      <article class="benefit-card">
-        <div class="benefit-icon">✦</div>
-        <h3>Envío Cuidado</h3>
-        <p>Packaging delicado con el sello Meraki y envíos a todo el país.</p>
-      </article>
+  <!-- Banner de invitación a la página independiente de Niños -->
+  <section class="kids-banner-section">
+    <div class="container">
+      <div class="kids-promo-banner">
+        <div>
+          <span class="kids-banner-tag">ESPACIO INFANTIL</span>
+          <h3>¿Buscás ropa interior y pijamas para chicos?</h3>
+          <p>Entrá a nuestra sección exclusiva <strong>Meraki Kids</strong> con prendas de algodón peinado súper suaves.</p>
+        </div>
+        <a href="ninos.html" class="btn-kids-go">Ir a Meraki Niños →</a>
+      </div>
     </div>
   </section>
 
@@ -183,14 +195,60 @@
     <div class="container footer-inner">
       <div>
         <img src="assets/meraki-logo-white.png" alt="Meraki Intimates" class="footer-logo" />
-        <p class="footer-note">Lencería y ropa interior · Sección Adultos y Niños.</p>
+        <p class="footer-note">Lencería de autor · Tarjeta de crédito/débito y Mercado Pago.</p>
       </div>
       <div class="footer-right">
-        <span id="footerWhatsapp">Meraki Intimates</span>
+        <a href="ninos.html" class="footer-kids-link">Ver sección Niños →</a>
         <small>© <span id="footerYear"></span> Meraki Intimates. Todos los derechos reservados.</small>
       </div>
     </div>
   </footer>
+
+  <!-- Menú Lateral Izquierdo (estilo captura 2) -->
+  <div class="drawer-backdrop left hidden" id="menuBackdrop">
+    <aside class="side-menu-drawer" aria-label="Menú principal">
+      <div class="side-menu-head">
+        <img src="assets/meraki-logo.png" alt="Meraki" class="side-menu-logo" />
+        <button class="modal-close static" id="closeMenuBtn" type="button" aria-label="Cerrar menú">✕</button>
+      </div>
+
+      <div class="side-menu-search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.35-4.35"></path>
+        </svg>
+        <input type="search" id="drawerSearchInput" placeholder="¿Qué estás buscando?" />
+      </div>
+
+      <div class="side-menu-links">
+        <button type="button" class="side-acc-toggle" id="sideCollectionsToggle">
+          <span>Colecciones</span>
+          <span class="acc-arrow">⌄</span>
+        </button>
+        <div class="side-acc-body" id="sideCollectionsList"></div>
+
+        <a href="ninos.html" class="side-link side-link-kids">
+          <span>Sección Niños</span>
+          <span class="mini-badge kids">KIDS</span>
+        </a>
+
+        <button type="button" class="side-link side-link-offers" id="sideOffersBtn">
+          <span>Ofertas</span>
+          <span>›</span>
+        </button>
+
+        <button type="button" class="side-link" id="sideAllBtn">
+          <span>Ver toda la tienda</span>
+          <span>›</span>
+        </button>
+      </div>
+
+      <div class="side-menu-footer">
+        <span>SEGUINOS</span>
+        <p>Meraki Intimates · Adultos y Niños</p>
+      </div>
+    </aside>
+  </div>
 
   <!-- Modal Detalle de Producto -->
   <div class="modal-backdrop hidden" id="productModalBackdrop" role="dialog" aria-modal="true">
@@ -199,7 +257,7 @@
       <div class="product-modal-grid">
         <div class="product-modal-media">
           <img id="modalProductImg" src="" alt="" />
-          <span class="discount-tag hidden" id="modalDiscountTag"></span>
+          <span class="promo-pill-badge hidden" id="modalDiscountTag"></span>
         </div>
         <div class="product-modal-info">
           <span class="product-cat-label" id="modalCategory"></span>
@@ -279,7 +337,7 @@
         <div class="checkout-head">
           <span class="eyebrow">FINALIZAR PEDIDO</span>
           <h2>Checkout Meraki Intimates</h2>
-          <p class="sim-notice">Entorno de pago de prueba activo (listo para activar Mercado Pago real).</p>
+          <p class="sim-notice">Entorno de pago de prueba activo (listo para conectar Mercado Pago real).</p>
         </div>
 
         <form id="checkoutForm" class="checkout-grid">
@@ -402,6 +460,13 @@
       </div>
     </div>
   </div>
+
+  <!-- Botón flotante de WhatsApp -->
+  <a href="#catalogo" class="wa-fab" id="waFab" aria-label="Consultas por WhatsApp" title="Consultas">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm5.78 14.08c-.24.68-1.42 1.3-1.96 1.38-.5.08-1.15.11-1.85-.11-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.28-5.06-4.48-.15-.2-1.21-1.61-1.21-3.07s.77-2.18 1.04-2.48c.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.59.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.06 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.08.13.08.74-.16 1.42Z"/>
+    </svg>
+  </a>
 
   <div class="toast hidden" id="toast"></div>
 

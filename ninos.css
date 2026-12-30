@@ -1,0 +1,288 @@
+/* Identidad alegre y luminosa exclusiva de la página Meraki Kids */
+body.kids-theme {
+  --kids-sky: #47a8eb;
+  --kids-sky-soft: #eaf6ff;
+  --kids-sun: #ffd966;
+  --kids-sun-soft: #fff9de;
+  --kids-mint: #74cf9c;
+  --kids-mint-soft: #ebfbf2;
+  --kids-coral: #ff94b2;
+  --kids-coral-soft: #fff0f5;
+
+  --meraki-olive: #2f96db;
+  --meraki-olive-dark: #1d7cc0;
+  --meraki-pink: #ffd966;
+  --meraki-pink-soft: #fff7d6;
+  --meraki-pink-deep: #f06292;
+  --meraki-sage: #74cf9c;
+  --meraki-sage-soft: #eaf6ff;
+
+  --bg: #fffef9;
+  --surface-pill: #f1f7fc;
+  --border: #dfeef9;
+  --text: #203345;
+  --muted: #5a7185;
+}
+
+body.kids-theme h1,
+body.kids-theme h2,
+body.kids-theme h3,
+body.kids-theme .product-title {
+  font-family: 'Quicksand', 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+}
+
+.kids-trust-bar {
+  background: linear-gradient(90deg, #eaf6ff 0%, #fff9de 50%, #ebfbf2 100%);
+  border-bottom: 1px solid #d9ecf9;
+}
+
+.kids-trust-bar .trust-items {
+  color: #365269;
+}
+
+.kids-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kids-wordmark {
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.14em;
+  background: linear-gradient(135deg, #47a8eb 0%, #74cf9c 100%);
+  color: #fff;
+  padding: 4px 12px;
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(71, 168, 235, 0.25);
+}
+
+.kids-wordmark.small {
+  font-size: 0.72rem;
+  padding: 3px 9px;
+}
+
+.kids-wordmark.light {
+  background: #ffd966;
+  color: #203345;
+}
+
+.kids-theme .bag-count {
+  background: #ff94b2;
+  color: #fff;
+}
+
+.kids-theme .nav-pill.active,
+.kids-theme .nav-pill.open {
+  background: #47a8eb;
+  color: #fff;
+}
+
+.back-adultos-pill {
+  background: #fff1f5;
+  color: #697a2c;
+}
+
+.back-adultos-pill:hover {
+  background: #feb7c9;
+  color: #22251c;
+}
+
+.dropdown-adultos {
+  font-weight: 700;
+  color: #697a2c;
+  background: #f5f8ee;
+}
+
+.side-link-adultos {
+  color: #697a2c;
+}
+
+/* Galería 5 paneles con estética alegre pastel infantil */
+.kids-strip-grid {
+  min-height: 390px;
+}
+
+.kids-main-panel {
+  background: linear-gradient(135deg, #5cb8f5 0%, #7dd9b0 55%, #ffe184 100%) !important;
+  overflow: hidden;
+}
+
+.kids-bubbles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.kb {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.kb.b1 { width: 170px; height: 170px; top: -40px; left: -30px; }
+.kb.b2 { width: 120px; height: 120px; bottom: -25px; right: 20px; }
+.kb.b3 { width: 70px; height: 70px; top: 30px; right: 18%; }
+
+.kids-hero-badge {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.92);
+  color: #203345;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+
+.kids-main-content h1 {
+  color: #ffffff;
+  text-shadow: 0 3px 14px rgba(32, 51, 69, 0.18);
+}
+
+.btn-hero-kids {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  color: #1d7cc0;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 0.88rem;
+  letter-spacing: 0.06em;
+  padding: 13px 28px;
+  border-radius: 999px;
+  box-shadow: 0 8px 20px rgba(32, 51, 69, 0.15);
+  transition: transform 0.18s;
+}
+
+.btn-hero-kids:hover {
+  transform: translateY(-2px);
+  background: #fff9de;
+}
+
+.kids-p1 {
+  background: linear-gradient(160deg, #d7f0ff 0%, #9ad5fa 100%) !important;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 12px;
+}
+
+.kids-p2 {
+  background: linear-gradient(160deg, #fff4c2 0%, #ffd966 100%) !important;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 12px;
+}
+
+.kids-p3 {
+  background: linear-gradient(160deg, #dcf8ea 0%, #8de0b3 100%) !important;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 12px;
+}
+
+.kids-p4 {
+  background: linear-gradient(160deg, #ffe3ec 0%, #feb7c9 100%) !important;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 12px;
+}
+
+.kids-deco {
+  font-size: 2.6rem;
+  color: rgba(255, 255, 255, 0.88);
+  margin-top: 24px;
+}
+
+.panel-label.dark {
+  color: #203345;
+  text-shadow: none;
+  background: rgba(255, 255, 255, 0.72);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+}
+
+.kids-theme .product-card {
+  border: 1.5px solid #e4f1fb;
+  border-radius: 22px;
+}
+
+.kids-theme .promo-pill-badge {
+  background: #ffd966;
+  color: #203345;
+}
+
+.kids-theme .btn-card-view {
+  background: #eaf6ff;
+  border-color: #cde6fa;
+  color: #1d7cc0;
+}
+
+/* Banner de regreso a Meraki Adultos */
+.adultos-return-banner {
+  background: linear-gradient(120deg, #fff2f6 0%, #f3f7eb 100%);
+  border: 1.5px solid #e7ecd9;
+  border-radius: 24px;
+  padding: 28px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.adultos-tag {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  background: #feb7c9;
+  color: #22251c;
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.adultos-return-banner h3 {
+  font-size: 1.45rem;
+  color: #22251c;
+  margin-bottom: 4px;
+}
+
+.adultos-return-banner p {
+  font-size: 0.9rem;
+  color: #5d6452;
+}
+
+.btn-adultos-go {
+  background: #697a2c;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 13px 24px;
+  border-radius: 999px;
+}
+
+.btn-adultos-go:hover {
+  background: #4f5e1e;
+}
+
+.kids-footer {
+  background: #236ca3;
+}
+
+.kids-footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
