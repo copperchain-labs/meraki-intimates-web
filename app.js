@@ -146,8 +146,8 @@
 
   function resolveImg(url) {
     if (!url) return 'assets/meraki-icon.png';
-    if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('assets/')) return url;
-    if (state.mode === 'static' && url.startsWith('/uploads/')) return 'assets/' + url.split('/').pop();
+    if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('assets/') || url.startsWith('uploads/')) return url;
+    if (state.mode === 'static' && url.startsWith('/uploads/')) return 'uploads/' + url.split('/').pop();
     return url;
   }
 
@@ -221,6 +221,16 @@
         if (res.ok) {
           const json = await res.json();
           if (json.ok) { state.mode = 'local'; data = json; }
+        }
+      } catch {}
+    }
+
+    if (!data) {
+      try {
+        const res = await fetch(`./catalog.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const json = await res.json();
+          if (json.ok) { state.mode = 'static'; data = json; }
         }
       } catch {}
     }
@@ -609,9 +619,15 @@
         return;
       }
 
+      const purchasedItems = [...state.cart];
       const order = data.order;
       state.cart = []; saveCart(); renderCart();
       if (state.mode !== 'static') await loadCatalog();
+
+      const waDigits = String(state.store?.whatsapp_number || '5493644750947').replace(/\D/g, '');
+      const itemsText = purchasedItems.map(it => `• ${it.quantity}× ${it.name} (Talle ${it.size}, ${it.color}) — ${formatARS(it.final_price * it.quantity)}`).join('\n');
+      const waMsg = `Hola Meraki Intimates! Acabo de confirmar mi pedido *${order.order_code}*:\n${itemsText}\n\nTotal: *${formatARS(order.subtotal_after_discount)}*\nPago: ${order.payment_method === 'card' ? 'Tarjeta' : 'Mercado Pago'}\nCliente: ${order.customer_name}`;
+      const waOrderUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(waMsg)}`;
 
       el.checkoutFormView.classList.add('hidden');
       el.checkoutSuccessView.classList.remove('hidden');
@@ -622,6 +638,11 @@
         <div class="receipt-row"><span>Medio de pago</span><span>${order.payment_method === 'card' ? 'Tarjeta de Crédito/Débito' : 'Mercado Pago'}</span></div>
         ${order.discount_total > 0 ? `<div class="receipt-row"><span>Ahorro aplicado</span><span>−${formatARS(order.discount_total)}</span></div>` : ''}
         <div class="receipt-row"><span>Total abonado</span><span>${formatARS(order.subtotal_after_discount)}</span></div>
+        <div style="margin-top:14px;">
+          <a href="${escapeAttr(waOrderUrl)}" target="_blank" rel="noopener" class="btn btn-primary btn-full" style="text-decoration:none;display:inline-flex;justify-content:center;">
+            Enviar comprobante por WhatsApp
+          </a>
+        </div>
       `;
     } catch (err) {
       el.checkoutError.textContent = err.message;
