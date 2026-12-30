@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meraki Intimates — Lencería &amp; Ropa Interior Adultos y Niños</title>
+  <link rel="icon" type="image/png" href="assets/meraki-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Barra superior oliva con promos activas -->
+  <div class="promo-bar" id="promoBar">
+    <span id="promoBarText">Envíos a todo el país · Sección Adultos y Niños · Pagá con Tarjeta o Mercado Pago</span>
+  </div>
+
+  <!-- Header con logo real Meraki -->
+  <header class="header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="Meraki Intimates">
+        <img src="assets/meraki-logo.png" alt="Meraki Intimates" class="brand-logo" />
+        <span class="brand-sub">INTIMATES</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#secciones" data-nav-section="adultos">Adultos</a>
+        <a href="#secciones" data-nav-section="ninos">Niños</a>
+        <a href="#catalogo" data-nav-section="all">Ver todo</a>
+        <a href="#beneficios">Medios de Pago</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.35-4.35"></path>
+          </svg>
+          <input type="search" id="searchInput" placeholder="Buscar prenda..." aria-label="Buscar productos" />
+        </div>
+
+        <button class="cart-trigger" id="openCartBtn" type="button" aria-label="Abrir carrito">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+            <path d="M3 6h18"></path>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="cart-label">Carrito</span>
+          <span class="cart-badge" id="cartBadge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero botánico & delicado -->
+  <section class="hero" id="top">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">MERAKI INTIMATES · ADULTOS &amp; NIÑOS</span>
+        <h1>Suavidad, calce real y diseño pensado para <em>toda la familia</em>.</h1>
+        <p id="storeTagline">
+          Lencería de autor para adultos y ropa interior de algodón suave para niños, pensada para sentirse cómodos todos los días.
+        </p>
+        <div class="hero-cta">
+          <button type="button" class="btn btn-primary" data-jump-section="adultos">Sección Adultos</button>
+          <button type="button" class="btn btn-sage" data-jump-section="ninos">Sección Niños</button>
+        </div>
+        <div class="hero-trust">
+          <div>
+            <strong>Tarjeta y Mercado Pago</strong>
+            <span>Elegí tu medio de pago al finalizar</span>
+          </div>
+          <div>
+            <strong>Adultos y Niños</strong>
+            <span>Talles reales y telas suaves</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-card-art">
+          <div class="hero-card-badge">COLECCIÓN EN VIVO</div>
+          <div class="hero-logo-wrap">
+            <img src="assets/meraki-logo.png" alt="Logo Meraki" class="hero-logo-img" />
+          </div>
+          <div class="hero-palette-dots">
+            <span class="dot dot-pink" title="Rosa Meraki"></span>
+            <span class="dot dot-sage" title="Verde Salvia"></span>
+            <span class="dot dot-olive" title="Verde Oliva"></span>
+          </div>
+          <div class="hero-card-caption">
+            <span>Hecho con alma y detalle</span>
+            <small>Lencería Adultos · Línea Kids</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Selector protagónico Adultos vs Niños -->
+  <section class="sections-showcase" id="secciones">
+    <div class="container">
+      <div class="section-cards">
+        <button type="button" class="section-card card-adultos active" data-section-btn="adultos" id="cardSectionAdultos">
+          <div class="sc-pill">LÍNEA ADULTOS</div>
+          <h3>Adultos</h3>
+          <p>Conjuntos, corpiños, bombachas, bodys y lencería nocturna.</p>
+          <span class="sc-count" id="countAdultos">Cargando...</span>
+        </button>
+
+        <button type="button" class="section-card card-ninos" data-section-btn="ninos" id="cardSectionNinos">
+          <div class="sc-pill">LÍNEA KIDS</div>
+          <h3>Niños</h3>
+          <p>Ropa interior de algodón suave, tops juveniles y pijamas kids.</p>
+          <span class="sc-count" id="countNinos">Cargando...</span>
+        </button>
+      </div>
+
+      <div class="section-switcher-bar">
+        <div class="segmented-tabs" role="tablist">
+          <button type="button" class="seg-btn active" data-section-tab="all">Todo</button>
+          <button type="button" class="seg-btn" data-section-tab="adultos">Adultos</button>
+          <button type="button" class="seg-btn" data-section-tab="ninos">Niños</button>
+        </div>
+
+        <div class="sort-wrap">
+          <label for="sortSelect">Ordenar:</label>
+          <select id="sortSelect">
+            <option value="featured">Novedades</option>
+            <option value="price-asc">Menor precio</option>
+            <option value="price-desc">Mayor precio</option>
+            <option value="discount">Mayor descuento</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="category-pills" id="categoryPills"></div>
+    </div>
+  </section>
+
+  <!-- Catálogo -->
+  <main class="catalog-section" id="catalogo">
+    <div class="container">
+      <div class="catalog-meta">
+        <p id="catalogCount">Cargando colección...</p>
+        <button class="btn-link" id="refreshCatalogBtn" type="button">↻ Actualizar</button>
+      </div>
+
+      <div class="product-grid" id="productGrid"></div>
+
+      <div class="empty-state hidden" id="emptyState">
+        <h3>No encontramos prendas con ese filtro</h3>
+        <p>Probá cambiando de sección o categoría.</p>
+        <button class="btn btn-outline" id="resetFiltersBtn" type="button">Ver toda la tienda</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Beneficios -->
+  <section class="benefits-section" id="beneficios">
+    <div class="container benefits-grid">
+      <article class="benefit-card">
+        <div class="benefit-icon">✿</div>
+        <h3>Sección Adultos &amp; Niños</h3>
+        <p>Lencería delicada para adultos y prendas de algodón peinado hipoalergénico para los más chicos.</p>
+      </article>
+      <article class="benefit-card">
+        <div class="benefit-icon">◈</div>
+        <h3>Tarjeta o Mercado Pago</h3>
+        <p>Elegí abonar con tarjeta de crédito/débito o con tu cuenta de Mercado Pago en simples pasos.</p>
+      </article>
+      <article class="benefit-card">
+        <div class="benefit-icon">✦</div>
+        <h3>Envío Cuidado</h3>
+        <p>Packaging delicado con el sello Meraki y envíos a todo el país.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Footer Oliva con logo blanco -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <img src="assets/meraki-logo-white.png" alt="Meraki Intimates" class="footer-logo" />
+        <p class="footer-note">Lencería y ropa interior · Sección Adultos y Niños.</p>
+      </div>
+      <div class="footer-right">
+        <span id="footerWhatsapp">Meraki Intimates</span>
+        <small>© <span id="footerYear"></span> Meraki Intimates. Todos los derechos reservados.</small>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal Detalle de Producto -->
+  <div class="modal-backdrop hidden" id="productModalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal product-modal">
+      <button class="modal-close" id="closeProductModal" type="button" aria-label="Cerrar">✕</button>
+      <div class="product-modal-grid">
+        <div class="product-modal-media">
+          <img id="modalProductImg" src="" alt="" />
+          <span class="discount-tag hidden" id="modalDiscountTag"></span>
+        </div>
+        <div class="product-modal-info">
+          <span class="product-cat-label" id="modalCategory"></span>
+          <h2 id="modalTitle"></h2>
+          <div class="modal-prices">
+            <span class="price-old hidden" id="modalPriceOld"></span>
+            <span class="price-current" id="modalPriceFinal"></span>
+          </div>
+          <p class="modal-desc" id="modalDescription"></p>
+
+          <div class="selector-group">
+            <label>Elegí tu talle</label>
+            <div class="option-chips" id="modalSizes"></div>
+          </div>
+
+          <div class="selector-group">
+            <label>Color</label>
+            <div class="option-chips" id="modalColors"></div>
+          </div>
+
+          <div class="selector-row">
+            <div class="qty-control">
+              <button type="button" id="modalQtyMinus">−</button>
+              <span id="modalQtyVal">1</span>
+              <button type="button" id="modalQtyPlus">+</button>
+            </div>
+            <span class="stock-hint" id="modalStockHint"></span>
+          </div>
+
+          <button class="btn btn-primary btn-full" id="modalAddBtn" type="button">
+            Agregar al carrito
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drawer Carrito -->
+  <div class="drawer-backdrop hidden" id="cartBackdrop">
+    <aside class="cart-drawer" aria-label="Tu carrito de compras">
+      <div class="drawer-head">
+        <div>
+          <h3>Tu Carrito</h3>
+          <small id="cartCountSubtitle">0 prendas</small>
+        </div>
+        <button class="modal-close static" id="closeCartBtn" type="button" aria-label="Cerrar carrito">✕</button>
+      </div>
+
+      <div class="cart-items" id="cartItemsContainer"></div>
+
+      <div class="cart-footer" id="cartFooter">
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span id="cartGross">$ 0</span>
+        </div>
+        <div class="summary-row discount-row hidden" id="cartDiscountRow">
+          <span>Descuento aplicado</span>
+          <span id="cartDiscount">−$ 0</span>
+        </div>
+        <div class="summary-row total-row">
+          <span>Total a pagar</span>
+          <strong id="cartTotal">$ 0</strong>
+        </div>
+        <button class="btn btn-primary btn-full" id="goToCheckoutBtn" type="button">
+          Finalizar compra y elegir pago
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Modal Checkout -->
+  <div class="modal-backdrop hidden" id="checkoutBackdrop" role="dialog" aria-modal="true">
+    <div class="modal checkout-modal">
+      <button class="modal-close" id="closeCheckoutModal" type="button" aria-label="Cerrar checkout">✕</button>
+
+      <div id="checkoutFormView">
+        <div class="checkout-head">
+          <span class="eyebrow">FINALIZAR PEDIDO</span>
+          <h2>Checkout Meraki Intimates</h2>
+          <p class="sim-notice">Entorno de pago de prueba activo (listo para activar Mercado Pago real).</p>
+        </div>
+
+        <form id="checkoutForm" class="checkout-grid">
+          <div class="checkout-col">
+            <h4>1. Tus datos de entrega</h4>
+            <div class="field">
+              <label for="custName">Nombre y apellido *</label>
+              <input type="text" id="custName" required placeholder="Ej: Valentina Gómez" />
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="custEmail">Email</label>
+                <input type="email" id="custEmail" placeholder="tu@email.com" />
+              </div>
+              <div class="field">
+                <label for="custPhone">WhatsApp / Teléfono</label>
+                <input type="tel" id="custPhone" placeholder="11 5555-0000" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="custAddress">Dirección de envío o retiro</label>
+              <input type="text" id="custAddress" placeholder="Calle, altura, piso, localidad" />
+            </div>
+
+            <h4 class="mt-20">2. Elegí tu medio de pago</h4>
+            <div class="payment-methods">
+              <label class="pay-option selected" data-method="mercadopago">
+                <input type="radio" name="paymentMethod" value="mercadopago" checked />
+                <div class="pay-option-body">
+                  <div class="pay-badge mp">MP</div>
+                  <div>
+                    <strong>Mercado Pago</strong>
+                    <small>Dinero en cuenta, débito o crédito vía Mercado Pago</small>
+                  </div>
+                </div>
+              </label>
+
+              <label class="pay-option" data-method="card">
+                <input type="radio" name="paymentMethod" value="card" />
+                <div class="pay-option-body">
+                  <div class="pay-badge card">💳</div>
+                  <div>
+                    <strong>Tarjeta de Crédito / Débito</strong>
+                    <small>Visa, Mastercard, Amex — aprobación inmediata</small>
+                  </div>
+                </div>
+              </label>
+            </div>
+
+            <div class="payment-details hidden" id="cardFieldsBox">
+              <div class="virtual-card">
+                <div class="vc-top">
+                  <span>MERAKI PAY · PRUEBA</span>
+                  <span>VISA / MC</span>
+                </div>
+                <div class="vc-number" id="vcNumberPreview">•••• •••• •••• 4242</div>
+                <div class="vc-bottom">
+                  <span id="vcHolderPreview">TITULAR DE TARJETA</span>
+                  <span id="vcExpPreview">12/28</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="cardNumber">Número de tarjeta (prueba)</label>
+                <input type="text" id="cardNumber" maxlength="19" placeholder="4509 0000 0000 4242" />
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="cardExp">Vencimiento</label>
+                  <input type="text" id="cardExp" maxlength="5" placeholder="12/28" />
+                </div>
+                <div class="field">
+                  <label for="cardCvv">Código CVV</label>
+                  <input type="text" id="cardCvv" maxlength="4" placeholder="123" />
+                </div>
+              </div>
+            </div>
+
+            <div class="payment-details mp-box" id="mpInfoBox">
+              <div class="mp-banner">
+                <strong>Mercado Pago</strong>
+                <span>Checkout Pro · Modo Prueba</span>
+              </div>
+              <p>Al confirmar, simularemos la aprobación instantánea con Mercado Pago y registraremos tu pedido.</p>
+            </div>
+          </div>
+
+          <div class="checkout-summary">
+            <h4>Resumen de compra</h4>
+            <div class="checkout-items" id="checkoutItemsList"></div>
+            <div class="summary-divider"></div>
+            <div class="summary-row">
+              <span>Subtotal prendas</span>
+              <span id="chkGross">$ 0</span>
+            </div>
+            <div class="summary-row discount-row hidden" id="chkDiscountRow">
+              <span>Ahorro aplicado</span>
+              <span id="chkDiscount">−$ 0</span>
+            </div>
+            <div class="summary-row total-row">
+              <span>Total final</span>
+              <strong id="chkTotal">$ 0</strong>
+            </div>
+
+            <div class="error-banner hidden" id="checkoutError"></div>
+
+            <button class="btn btn-primary btn-full" id="confirmOrderBtn" type="submit">
+              Confirmar y pagar
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="checkout-success hidden" id="checkoutSuccessView">
+        <div class="success-icon">✓</div>
+        <span class="eyebrow">COMPRA CONFIRMADA</span>
+        <h2>¡Gracias por tu compra!</h2>
+        <p id="successMsg"></p>
+        <div class="receipt-card" id="receiptCard"></div>
+        <button class="btn btn-primary" id="continueShoppingBtn" type="button">Seguir viendo la tienda</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
