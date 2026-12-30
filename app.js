@@ -7,7 +7,7 @@
     store: {
       name: 'Meraki Intimates',
       tagline: 'Lencería de autor para adultos y ropa interior suave para niños.',
-      whatsapp_number: '',
+      whatsapp_number: '5493644750947',
     },
     categories: [
       { id: 1, name: 'Lencería', section: 'adultos', discount_percent: 10 },

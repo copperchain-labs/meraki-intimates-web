@@ -1064,3 +1064,41 @@ body {
   .footer-right { text-align: left; }
   .wa-fab { width: 50px; height: 50px; right: 16px; bottom: 16px; }
 }
+
+/* Redes sociales en footer y menú lateral */
+.social-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.social-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.social-pill:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.social-pill.dark {
+  color: #5b2538;
+  background: #fff0f5;
+  border-color: #f3c6d7;
+}
+
+.social-pill.dark:hover {
+  background: #ffe0ec;
+}
